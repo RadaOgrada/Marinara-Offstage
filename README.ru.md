@@ -6,7 +6,7 @@
 
 ![Кулисы рядом с групповым чатом: вкладка «Сцена», раскрыт один персонаж](screenshots/hero-ru.webp)
 
-> Проверено на **Marinara Engine 2.5.0**. Интерфейс русский и английский. Подробное описание, установка с пояснениями
+> Проверено на **Marinara Engine 2.5.3** (Кулисы 2.0.1 и старше показывают там пустую «Сцену» — обнови до 2.0.12). Интерфейс русский и английский. Подробное описание, установка с пояснениями
 > и полный список ограничений в [README на английском](README.md); пошаговая памятка с картинками в
 > [GUIDE.md](GUIDE.md) (по-английски).
 >
@@ -96,7 +96,7 @@
    поставь `ENABLE_EXTERNAL_EXTENSIONS=true` (нет строки — допиши) и перезапусти маринару.
 2. **Settings → Advanced → Danger Zone** → включи **Allow third-party extension imports** →
    **I Understand, Enable**.
-3. Скачай `Offstage-2.0.1.personal-extension.zip` из [Releases](../../releases),
+3. Скачай `Offstage-2.0.12.personal-extension.zip` из [Releases](../../releases),
    не распаковывай. **Settings → Addons → External Extensions → Import Extension File** →
    выбери архив.
 4. Кнопка питания в строке Offstage (*Needs approval · Full page access*) → **Review and run** →

@@ -6,7 +6,7 @@
 // Internal identifiers (chat metadata keys, CSS classes, storage keys) keep the original
 // "kulisy" prefix (the panel's Russian name) so existing chats keep working.
 
-const VERSION = "2.0.1";
+const VERSION = "2.0.12";
 const ACTIVE_CHAT_KEY = "marinara-active-chat-id";
 const AWAY_KEY = "kulisyAway"; // chat metadata: { characterId → createdAt of the last message when they left }
 const EAR_KEY = "kulisyEarLorebookId"; // chat metadata: id of this chat's "in their ear" lorebook
@@ -31,7 +31,6 @@ const I18N = {
   ru: {
     title: "Кулисы",
     close: "Закрыть",
-    lang_title: "Язык панели",
     set_title: "Настройки",
     set_lang: "Язык",
     help_on: "Показать подсказки",
@@ -44,9 +43,7 @@ const I18N = {
     help_whisper: "«Всем» видят все, шёпот — только отмеченные.",
     pin_on: "Закрепить панель: тап мимо её не закроет",
     pin_off: "Открепить панель",
-    sec_here: "Кто рядом",
     here_clear: "Вернуть всех",
-    here_hint: "«Не здесь» — персонаж не слышит ничего нового в чате, пока не вернёшь его.",
     sec_whisper: "Шёпот",
     all_label: "Всем",
     all_ph: "*наклоняется ближе и шепчет*",
@@ -55,7 +52,6 @@ const I18N = {
     who_label: "Кто слышит шёпот",
     clear_all: "Снять все",
     send: "Отправить",
-    sec_feel: "Эмоции",
     sec_mode: "Режим",
     sec_ear: "На ухо",
     page_scene: "Сцена",
@@ -67,8 +63,6 @@ const I18N = {
     char_ear: "есть записка на ухо",
     char_secrets: "конвертов: {n}",
     ear_clear: "Стереть все",
-    ear_hint:
-      "Знает только этот персонаж и только в этом чате, пока не сотрёшь. «Тихо» — как заметка автора, «громко» — прямо перед его ответом.",
     unnamed: "Без имени",
     character: "Персонаж",
     persona: "Героиня",
@@ -118,8 +112,6 @@ const I18N = {
       "Это скрытый временный фон. Он проходит через характер и ситуацию и проступает выборочно — в решениях, тоне, паузах, взгляде, дистанции: одно-два проявления за ответ. Вслух чувство звучит, когда персонаж сам его осознаёт и готов проговорить.",
     feel_arrows: "Эмоция со стрелкой окрашивает отношение к тому, на кого указывает.",
     feel_events: "События сцены могут её усилить, ослабить или сменить.",
-    feel_fold: "Свернуть",
-    feel_unfold: "Показать эмоции",
     feel_level_title: "Сила: слабо → норм → сильно",
     feel_to: "на кого:",
     feel_max: "Уже три эмоции. Сними одну — нажми на неё.",
@@ -129,6 +121,11 @@ const I18N = {
     save_failed: "Не сохранилось: {err}. Закрой и открой панель — покажет, что сохранено.",
     mode_entry: "Режим — {name}",
     mode_not_loaded: "Не успел прочитать лорбук. Закрой и открой панель, потом нажми ещё раз.",
+    ear_not_loaded: "Не успел прочитать лорбук — записка не сохранена. Закрой и открой панель, потом допиши.",
+    load_error: "Не удалось загрузить: {what}. Пробую ещё раз…",
+    load_chat: "чат",
+    load_deck: "колоду",
+    load_secrets: "тайны",
     mode_saved: "✓ сохранено",
     mode_all_badge: "Всем: {words}",
     heard_by: "🤫 слышат: {names}",
@@ -137,7 +134,6 @@ const I18N = {
   en: {
     title: "Offstage",
     close: "Close",
-    lang_title: "Panel language",
     set_title: "Settings",
     set_lang: "Language",
     help_on: "Show hints",
@@ -150,9 +146,7 @@ const I18N = {
     help_whisper: "Everyone sees “Everyone”; only the checked hear the whisper.",
     pin_on: "Pin the panel: a tap outside won't close it",
     pin_off: "Unpin the panel",
-    sec_here: "Who's here",
     here_clear: "Bring everyone back",
-    here_hint: "“Away”: the character hears nothing new in the chat until you bring them back.",
     sec_whisper: "Whisper",
     all_label: "Everyone",
     all_ph: "*leans in close and whispers*",
@@ -161,7 +155,6 @@ const I18N = {
     who_label: "Who hears the whisper",
     clear_all: "Clear all",
     send: "Send",
-    sec_feel: "Emotions",
     sec_mode: "Mode",
     sec_ear: "In their ear",
     page_scene: "Scene",
@@ -173,8 +166,6 @@ const I18N = {
     char_ear: "has a note in their ear",
     char_secrets: "envelopes: {n}",
     ear_clear: "Erase all",
-    ear_hint:
-      "Only this character knows it, and only in this chat, until you erase it. “Quiet” works like an author's note; “loud” lands right before their reply.",
     unnamed: "Unnamed",
     character: "Character",
     persona: "Protagonist",
@@ -224,8 +215,6 @@ const I18N = {
       "This is a hidden, temporary undercurrent. It passes through the character's personality and the situation and surfaces selectively — in choices, tone, pauses, glances, distance: one or two signs per reply. The feeling is spoken aloud when the character recognizes it and is ready to put it into words.",
     feel_arrows: "An emotion with an arrow colors their attitude toward the one it points at.",
     feel_events: "Events in the scene can strengthen, weaken, or change it.",
-    feel_fold: "Collapse",
-    feel_unfold: "Show emotions",
     feel_level_title: "Intensity: mild → normal → strong",
     feel_to: "toward:",
     feel_max: "Already three emotions. Tap one to remove it.",
@@ -235,6 +224,11 @@ const I18N = {
     save_failed: "Not saved: {err}. Close and reopen the panel to see what was saved.",
     mode_entry: "Mode — {name}",
     mode_not_loaded: "Couldn't read the lorebook yet. Close and reopen the panel, then tap again.",
+    ear_not_loaded: "Couldn't read the lorebook yet — the note is not saved. Close and reopen the panel, then type on.",
+    load_error: "Couldn't load: {what}. Trying again…",
+    load_chat: "the chat",
+    load_deck: "the deck",
+    load_secrets: "the secrets",
     mode_saved: "✓ saved",
     mode_all_badge: "Everyone: {words}",
     heard_by: "🤫 heard by: {names}",
@@ -360,7 +354,9 @@ async function api(path, options = {}) {
     } catch {
       /* no body */
     }
-    throw new Error(`${response.status} ${detail}`.trim());
+    const error = new Error(`${response.status} ${detail}`.trim());
+    error.status = response.status;
+    throw error;
   }
   return response.status === 204 ? null : response.json();
 }
@@ -379,11 +375,26 @@ function chatPath(chatId, rest = "") {
 }
 
 // So that new messages show up in the chat right away, ask Marinara's query cache to refetch them.
-// The cache (TanStack QueryClient) is found through the React tree; if Marinara changes its
-// internals this simply returns null and the user reopens the chat instead.
+// The cache (TanStack QueryClient): Marinara's published host namespace when a capability package has set it up
+// (client/src/lib/marinara-host-contract.ts), otherwise found through the React tree. Not found: markers stay as they
+// are and new messages need the chat reopened; the tree walk is retried at most every 10 s, the miss logged once.
 let queryClient = null;
+let queryClientMiss = 0;
 function findQueryClient() {
   if (queryClient) return queryClient;
+  const host = globalThis.__MARINARA_HOST__;
+  if (host && host.queryClient && typeof host.queryClient.invalidateQueries === "function") {
+    queryClient = host.queryClient;
+    return queryClient;
+  }
+  if (Date.now() - queryClientMiss < 10000) return null;
+  queryClient = walkForQueryClient();
+  if (queryClient) return queryClient;
+  if (!queryClientMiss) marinara.log.warn("Marinara's query cache not found: markers and new messages wait for the chat to reopen");
+  queryClientMiss = Date.now();
+  return null;
+}
+function walkForQueryClient() {
   const root = document.getElementById("root");
   if (!root) return null;
   const key = Object.keys(root).find((k) => k.startsWith("__reactContainer$"));
@@ -395,10 +406,7 @@ function findQueryClient() {
     visited += 1;
     if (!fiber) continue;
     const client = fiber.memoizedProps && fiber.memoizedProps.client;
-    if (client && typeof client.invalidateQueries === "function") {
-      queryClient = client;
-      return client;
-    }
+    if (client && typeof client.invalidateQueries === "function") return client;
     if (fiber.sibling) stack.push(fiber.sibling);
     if (fiber.child) stack.push(fiber.child);
   }
@@ -418,6 +426,79 @@ function refreshChatDetail(chatId) {
   if (client) client.invalidateQueries({ queryKey: ["chats", "detail", chatId] });
 }
 
+// The chat's cards are read one by one: names and casts. A card is read again when any card was added or edited since
+// (Marinara bumps catalogGeneration on every character write); with the catalog unread, only unknown cards are read.
+// A deleted card (404) gets no name — it is left out wherever a name is required — and isn't asked for again until
+// the catalog changes.
+const nameGeneration = {}; // cardId → catalogGeneration its card was read at
+async function loadNames(ids) {
+  let generation = null;
+  try {
+    const head = await api("/api/characters/catalog?limit=1");
+    generation = head && head.catalogGeneration !== undefined ? head.catalogGeneration : null;
+  } catch (error) {
+    marinara.log.warn("Could not read the character catalog", error);
+  }
+  for (const id of ids) {
+    const read = Object.hasOwn(nameGeneration, id);
+    if (read && (generation === null || nameGeneration[id] === generation)) continue;
+    let character = null;
+    try {
+      character = await api(`/api/characters/${encodeURIComponent(id)}`);
+    } catch (error) {
+      if (error.status !== 404) throw error;
+    }
+    nameGeneration[id] = generation;
+    if (!character) {
+      delete state.names[id];
+      readCast(id, {});
+      continue;
+    }
+    const data = parseMaybeJson(character.data, {}) || {};
+    state.names[id] = data.name || character.name || t("unnamed");
+    readCast(id, data);
+  }
+}
+// Cards met outside the chat's own list (a removed card in the log, in old messages, in a roll's marker) keep their names.
+// Only a name is at stake here: a failed read leaves that card unnamed (logged), asked again a minute later.
+const nameFailedAt = {}; // cardId → when its read last failed
+async function loadOtherNames(ids) {
+  const now = Date.now();
+  const unknown = [...new Set(ids)].filter(
+    (id) =>
+      typeof id === "string" && id && !isMember(id) && !Object.hasOwn(nameGeneration, id) && !(now - (nameFailedAt[id] || 0) < 60000),
+  );
+  for (const id of unknown) {
+    try {
+      await loadNames([id]);
+    } catch (error) {
+      nameFailedAt[id] = Date.now();
+      marinara.log.warn("Could not read the name of a card outside the chat", id, error);
+    }
+  }
+}
+
+// What a /api/generate request is, decided here for every part of Offstage (Marinara's generateRequestSchema,
+// shared/src/schemas/chat.schema.ts). "turn": a reply to the user's new message; "reply": a reply without one (the
+// character picker, Smart response, an empty send). The rest never take a roll, cards or a truth roll: "regenerate"
+// (Marinara replays the guide itself), "continue", "impersonate", "background" (autonomous messages, turn-game bots).
+function generateKind(body) {
+  if (!body || typeof body.chatId !== "string" || !body.chatId) return null;
+  if (body.regenerateMessageId) return "regenerate";
+  if (body.continueMessageId) return "continue";
+  if (body.impersonate) return "impersonate";
+  if (body.autonomous || body.turnGameBots) return "background";
+  return typeof body.userMessage === "string" && body.userMessage.trim() ? "turn" : "reply";
+}
+function newReply(kind) {
+  return kind === "turn" || kind === "reply";
+}
+function appendGuide(body, guide) {
+  const own = typeof body.generationGuide === "string" && body.generationGuide.trim() ? body.generationGuide : "";
+  body.generationGuide = own ? `${own}\n\n${guide}` : guide;
+  if (!body.generationGuideSource) body.generationGuideSource = "guide";
+}
+
 // ---------- state ----------
 
 const state = {
@@ -428,45 +509,35 @@ const state = {
   open: false,
   busy: false, // a whisper is being sent
   awayBusy: false, // toggling here / away
+  awayVersion: 0, // +1 each time this tab changes chat.away
 };
 
-const saved = (await marinara.storage.get().catch(() => ({}))) || {};
-state.hearers = saved.hearers && typeof saved.hearers === "object" ? saved.hearers : {};
+// A failed read leaves `saved` empty: nothing is written from it (the language below), and the panel re-reads the storage
+// when it opens (refreshLanguage).
+let saved = {};
+let savedRead = false;
+try {
+  saved = (await marinara.storage.get()) || {};
+  savedRead = true;
+} catch (error) {
+  marinara.log.warn("Could not read Offstage's storage", error);
+}
+state.hearers = readHearers(saved);
 
-// Language: the saved choice. On the very first run: Russian for installs that predate the
-// switch (they were Russian-only) or a Russian browser, otherwise English — and that first
+// Language: the saved choice. On the very first run: Russian for a Russian browser, otherwise English — and that first
 // pick is saved at once, so every device uses the same language from then on.
-function pickLanguage(stored) {
-  if (stored && (stored.hearers || stored.modeTexts)) return "ru";
+function pickLanguage() {
   const browser = String((navigator.languages && navigator.languages[0]) || navigator.language || "");
   return browser.toLowerCase().startsWith("ru") ? "ru" : "en";
 }
 if (LANGS.includes(saved.lang)) {
   lang = saved.lang;
 } else {
-  lang = pickLanguage(saved);
-  saved.lang = lang;
-  marinara.storage.patch({ lang }).catch((error) => marinara.log.warn("Could not save the language", error));
-}
-
-// Names and casts are re-read when a card was added or edited (Marinara bumps catalogGeneration on any character write).
-let catalogGeneration = null;
-async function loadNames(ids) {
-  let generation = null;
-  try {
-    const head = await api("/api/characters/catalog?limit=1");
-    generation = head && head.catalogGeneration !== undefined ? head.catalogGeneration : null;
-  } catch (error) {
-    marinara.log.warn("Could not read the character catalog", error);
+  lang = pickLanguage();
+  if (savedRead) {
+    saved.lang = lang;
+    marinara.storage.patch({ lang }).catch((error) => marinara.log.warn("Could not save the language", error));
   }
-  if (ids.every((id) => state.names[id]) && (generation === null || generation === catalogGeneration)) return;
-  const list = await api("/api/characters");
-  for (const character of list) {
-    const data = parseMaybeJson(character.data, {}) || {};
-    state.names[character.id] = data.name || character.name || t("unnamed");
-    readCast(character.id, data);
-  }
-  catalogGeneration = generation;
 }
 
 // ---------- several people on one card ----------
@@ -580,6 +651,7 @@ function readAway(meta, characterIds) {
 }
 
 async function loadChat(chatId) {
+  const awayVersion = state.awayVersion;
   const chat = await api(chatPath(chatId));
   const meta = parseMaybeJson(chat.metadata, {}) || {};
   const characterIds = parseMaybeJson(chat.characterIds, []) || [];
@@ -604,13 +676,19 @@ async function loadChat(chatId) {
   // Emotions and mode are not part of the "did the chat change" comparison: the panel owns them.
   Object.defineProperty(result, "feelingsRaw", { value: meta[FEEL_KEY], enumerable: false });
   Object.defineProperty(result, "modeRaw", { value: meta[MODE_KEY], enumerable: false });
+  // A read that started before this tab changed "away" would bring the old list back (the sweep would then hide messages
+  // from someone who has returned): the tab's own list wins until the next read.
+  if (state.awayVersion !== awayVersion && state.chatId === chatId && state.chat) {
+    result.away = readAway({ [AWAY_KEY]: state.chat.away }, characterIds);
+  }
   return result;
 }
 
 // Does the chat's preset have a slot for the mode — {{outlet::Offstage}} (or the Russian
 // {{outlet::Режим}})? If so, the mode instruction goes there (best: at the very end of the
 // preset's last writing rules, so it is the final word on length). If not, it goes into the
-// history at depth 0. Returns the outlet name found, or "". Checked at most once a minute.
+// history at depth 0. Returns the outlet name found, "" for none, or null when the preset could not be read (then
+// the Mode entries stay where they are). Checked at most once a minute.
 const presetOutletCache = {}; // presetId → { at, name }
 async function presetHasModeOutlet(presetId) {
   if (!presetId) return "";
@@ -625,7 +703,7 @@ async function presetHasModeOutlet(presetId) {
     return name;
   } catch (error) {
     marinara.log.warn("Could not read the preset", error);
-    return cached ? cached.name : "";
+    return cached ? cached.name : null;
   }
 }
 
@@ -654,8 +732,6 @@ const tab = document.createElement("button");
 tab.type = "button";
 tab.className = "kulisy-tab";
 tab.hidden = true;
-// Marinara's native look in either look, like the panel (0.9.18).
-tab.dataset.offstageNative = "";
 // data-no-intuitive-swipe: a drag that starts on the tab never flips a reply in Marinara's chat.
 tab.setAttribute("data-no-intuitive-swipe", "");
 let fateReady = false; // the Fate card's texts are defined in the fate section further down; until then it stays wordless
@@ -698,7 +774,6 @@ function ensureTopButton() {
 // the turn's options; "?" shows one-line hints (0.9.19). It is in Marinara's native look.
 const panel = document.createElement("aside");
 panel.className = "kulisy-panel kulisy-fate-panel";
-panel.dataset.offstageNative = "";
 panel.hidden = true;
 panel.innerHTML = `
   <div class="kulisy-head" data-no-intuitive-swipe>
@@ -730,6 +805,7 @@ panel.innerHTML = `
     <button type="button" role="tab" class="kulisy-page-tab" data-page="log" data-t="page_log"></button>
     <button type="button" role="tab" class="kulisy-page-tab" data-page="texts" data-ft="dev_page" hidden></button>
   </div>
+  <div class="kulisy-hint kulisy-fate-card-hint kulisy-load-error" role="alert" hidden></div>
   <div class="kulisy-page" data-page="scene" role="tabpanel">
     <div class="kulisy-scene-all" hidden>
       <div class="kulisy-scene-all-head">
@@ -901,12 +977,28 @@ const el = {
   earClear: panel.querySelector(".kulisy-ear-clear"),
   status: panel.querySelector(".kulisy-status"),
   hereAsk: panel.querySelector(".kulisy-here-ask"),
+  loadError: panel.querySelector(".kulisy-load-error"),
 };
+
+// Reads of this chat that failed (chat, deck, secrets): one line under the tabs until a read succeeds — the panel keeps
+// what it had instead of looking empty. Failed reads are tried again every 5 s while the panel is open.
+const loadFailed = new Set();
+function setLoadFailed(what, failed) {
+  if (failed) loadFailed.add(what);
+  else loadFailed.delete(what);
+  paintLoadError();
+}
+function paintLoadError() {
+  const list = ["chat", "deck", "secrets"].filter((what) => loadFailed.has(what)).map((what) => t(`load_${what}`));
+  el.loadError.textContent = list.length ? t("load_error", { what: list.join(", ") }) : "";
+  el.loadError.hidden = !list.length;
+}
 
 function paintTab() {
   tab.textContent = t("title");
 }
-// One look since 0.9.23 (Leah 19.10: Vintage removed): the Classic rules hang on html[data-offstage-look="classic"].
+// "Offstage is here" for themes: Damask shows its menu row «Кулисы: Дамаск / Маринара» only with this attribute. The
+// value is the old look's name and stays, a theme may compare it.
 document.documentElement.dataset.offstageLook = "classic";
 function paintLooks() {
   el.look.setAttribute("aria-expanded", String(!el.looks.hidden));
@@ -960,7 +1052,7 @@ const fel = {
 };
 fel.secretForm.remove(); // "What happened to them?" opens inside that character's row (renderSecrets)
 
-// "Pin" (Leah 18.10): a pinned panel stays open on a tap outside and on Esc, until it is unpinned or closed with x / its
+// "Pin" (18.10): a pinned panel stays open on a tap outside and on Esc, until it is unpinned or closed with x / its
 // tab. Each device remembers its own.
 const PIN_KEY = "kulisy-pinned";
 function readPin(key) {
@@ -1059,23 +1151,15 @@ for (const button of el.pages.querySelectorAll("[data-page]")) {
 paintPages();
 
 // ---------- sections fold on a tap on their heading ----------
-// Each device remembers its own folded sections (tablet and desktop separately).
+// Each device remembers its own folded sections (tablet and desktop separately); a new device starts with the whisper folded.
 const FOLD_KEY = "kulisy-folded";
 let folded = [];
 try {
-  folded = JSON.parse(localStorage.getItem(FOLD_KEY) || "[]");
+  folded = JSON.parse(localStorage.getItem(FOLD_KEY) || '["scene-whisper"]');
   if (!Array.isArray(folded)) folded = [];
 } catch {
   folded = [];
 }
-// 0.9.18: the whisper starts folded (once per device; a later unfold is remembered)
-try {
-  if (localStorage.getItem("kulisy-folded-v2") !== "1") {
-    if (!folded.includes("scene-whisper")) folded.push("scene-whisper");
-    localStorage.setItem(FOLD_KEY, JSON.stringify(folded));
-    localStorage.setItem("kulisy-folded-v2", "1");
-  }
-} catch {}
 function applyFolds() {
   for (const section of panel.querySelectorAll("[data-fold]")) {
     const isFolded = folded.includes(section.dataset.fold);
@@ -1308,13 +1392,15 @@ function paintWhoClear() {
   el.whoClear.hidden = !state.chat || !state.chat.characterIds.some((id) => heard.has(id));
 }
 
+function readHearers(stored) {
+  return stored && stored.hearers && typeof stored.hearers === "object" ? { ...stored.hearers } : {};
+}
+
 function clearHearers() {
   if (!state.chatId) return;
   state.hearers[state.chatId] = [];
   renderWho();
-  marinara.storage
-    .patch({ hearers: state.hearers })
-    .catch((error) => marinara.log.warn("Could not save the checkboxes", error));
+  void saveHearers(state.chatId);
 }
 
 async function toggleHearer(id, on) {
@@ -1323,14 +1409,34 @@ async function toggleHearer(id, on) {
   else current.delete(id);
   state.hearers[state.chatId] = [...current];
   paintWhoClear();
-  try {
-    await marinara.storage.patch({ hearers: state.hearers });
-  } catch (error) {
-    marinara.log.warn("Could not save the checkboxes", error);
-  }
+  await saveHearers(state.chatId);
 }
 
-// ---------- 0.9.20 (Leah 19.10, the new interface, piece 4): a sheet on phones, a panel dragged by its head elsewhere ----------
+// "Who hears" is one map for all chats in Offstage's storage, and the storage PATCH replaces it whole: re-read it right
+// before writing, so the other chats keep what another device set. One save at a time.
+let hearersChain = Promise.resolve();
+let hearersSaving = 0;
+let hearersSaves = 0; // saves started: a read begun before a save must not replace what that save wrote
+function saveHearers(chatId) {
+  hearersSaving += 1;
+  hearersSaves += 1;
+  hearersChain = hearersChain.then(async () => {
+    try {
+      const all = readHearers(await marinara.storage.get());
+      all[chatId] = state.hearers[chatId] || [];
+      const stored = await marinara.storage.patch({ hearers: all });
+      // with no other tap waiting, the stored map is the whole truth (other chats included)
+      if (hearersSaving === 1) state.hearers = readHearers(stored);
+    } catch (error) {
+      marinara.log.warn("Could not save the checkboxes", error);
+    } finally {
+      hearersSaving -= 1;
+    }
+  });
+  return hearersChain;
+}
+
+// ---------- 0.9.20 (19.10, the new interface, piece 4): a sheet on phones, a panel dragged by its head elsewhere ----------
 // Phone (< 768): the panel comes up from the bottom over the full width, half the screen high; the head (with its grip)
 // drags it up to the full screen, back to half, or down and away (closes); a tap on the head switches half / full.
 // PC and tablet: the head drags the panel anywhere; near the left or right edge or the top bar it sticks to it. Each
@@ -1485,9 +1591,11 @@ function placePanel(p = panel) {
 }
 function onViewportChange() {
   if (!panel.hidden) placePanel();
+  const field = document.activeElement;
+  if (field instanceof HTMLTextAreaElement && panel.contains(field) && field.matches(GROWING_FIELDS)) fitField(field);
   if (fate.pop && fateAnchor()) placeAboveDie(fate.pop);
 }
-// Typing on a touch screen (Leah 18.10): once the keyboard has opened, the field being typed in is scrolled into the
+// Typing on a touch screen (18.10): once the keyboard has opened, the field being typed in is scrolled into the
 // part of the card the keyboard leaves visible - what Marinara does for its own panels
 // (use-keep-focused-field-above-keyboard.ts); the card itself is kept on the visible screen by CSS (shared.css).
 function onKeyboardViewport(event) {
@@ -1516,7 +1624,7 @@ function onKeyboardViewport(event) {
     requestAnimationFrame(reveal);
   });
 }
-// Contract with the Damask theme (ex-Concept Leya) (and anyone else): while the panel is open, <html> has the class
+// Contract with the Damask theme (and anyone else): while the panel is open, <html> has the class
 // "offstage-open" and the window gets "offstage:panel" {open}; the theme's own menu closes the panel
 // ("concept-leya:menu" {open:true}), so the two never overlap.
 let panelShown = false;
@@ -1546,60 +1654,68 @@ function onThemeMenu(event) {
 // ---------- "away": everything new is hidden from those who left ----------
 // When a character leaves, the time of the last message is remembered.
 // Every later message is hidden from them (except their own lines) through Marinara's
-// per-message hiddenFromAICharacterIds. Checked right after any message update and every 2 s.
+// per-message hiddenFromAICharacterIds. Checked when the chat opens, right after any message update in this tab and
+// before each generation (beforeGenerate).
 
 function isAfter(createdAt, since) {
   if (!since) return true;
   return String(createdAt || "") > since;
 }
 
-let sweepChain = Promise.resolve();
-let sweepRunning = false;
+// Marinara's extra PATCH replaces each top-level key whole (kulisy, hiddenFromAICharacterIds): two writers that read the same
+// message and write it back drop each other's fields. Every read-change-write of a message's extra in this tab runs as one
+// task of this queue, its read included.
+let extraChain = Promise.resolve();
+function extraQueue(task) {
+  const run = extraChain.then(task);
+  extraChain = run.catch(() => {});
+  return run;
+}
 
 function sweepAway(chatId, full = false) {
-  const run = sweepChain.then(() => doSweep(chatId, full));
-  sweepChain = run.catch(() => {});
-  return run;
+  return extraQueue(() => doSweep(chatId, full));
+}
+
+const SWEEP_SCAN = 40;
+// those away (id → since) this message still has to be hidden from
+function awayToHide(message, away) {
+  const extra = parseMaybeJson(message.extra, {}) || {};
+  const hidden = Array.isArray(extra.hiddenFromAICharacterIds) ? extra.hiddenFromAICharacterIds : [];
+  return Object.keys(away).filter(
+    (id) => id !== message.characterId && isAfter(message.createdAt, away[id]) && !hidden.includes(id),
+  );
 }
 
 async function doSweep(chatId, full) {
   if (!state.chat || state.chatId !== chatId) return 0;
   const away = { ...state.chat.away };
-  const ids = Object.keys(away);
-  if (ids.length === 0) return 0;
-  sweepRunning = true;
-  try {
-    const messages = await api(chatPath(chatId, full ? "/messages" : "/messages?limit=40"));
-    let changed = 0;
-    for (const message of Array.isArray(messages) ? messages : []) {
-      const extra = parseMaybeJson(message.extra, {}) || {};
-      const hidden = Array.isArray(extra.hiddenFromAICharacterIds) ? extra.hiddenFromAICharacterIds : [];
-      const need = ids.filter(
-        (id) => id !== message.characterId && isAfter(message.createdAt, away[id]) && !hidden.includes(id),
-      );
-      if (need.length === 0) continue;
-      const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
-      const before = Array.isArray(kulisy.away) ? kulisy.away : [];
-      await api(chatPath(chatId, `/messages/${encodeURIComponent(message.id)}/extra`), {
-        method: "PATCH",
-        body: JSON.stringify({
-          hiddenFromAICharacterIds: [...hidden, ...need],
-          kulisy: { ...kulisy, away: [...new Set([...before, ...need])] },
-        }),
-      });
-      changed += 1;
-    }
-    if (changed) refreshChatMessages(chatId);
-    return changed;
-  } finally {
-    sweepRunning = false;
+  if (Object.keys(away).length === 0) return 0;
+  const messages = await api(chatPath(chatId, full ? "/messages" : `/messages?limit=${SWEEP_SCAN}`));
+  let changed = 0;
+  for (const message of Array.isArray(messages) ? messages : []) {
+    const need = awayToHide(message, away);
+    if (need.length === 0) continue;
+    const extra = parseMaybeJson(message.extra, {}) || {};
+    const hidden = Array.isArray(extra.hiddenFromAICharacterIds) ? extra.hiddenFromAICharacterIds : [];
+    const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+    const before = Array.isArray(kulisy.away) ? kulisy.away : [];
+    await api(chatPath(chatId, `/messages/${encodeURIComponent(message.id)}/extra`), {
+      method: "PATCH",
+      body: JSON.stringify({
+        hiddenFromAICharacterIds: [...hidden, ...need],
+        kulisy: { ...kulisy, away: [...new Set([...before, ...need])] },
+      }),
+    });
+    changed += 1;
   }
+  if (changed) refreshChatMessages(chatId);
+  return changed;
 }
 
 // "What can be seen from the doorway": the one coming back sees the chat's last message (it shows what the scene looks like
-// now); everything else they missed stays hidden. Not a whisper they didn't hear. Runs in the sweep queue, after "here".
+// now); everything else they missed stays hidden. Not a whisper they didn't hear. Queued after the "here" sweep.
 function showDoorway(chatId, ids) {
-  const run = sweepChain.then(async () => {
+  const run = extraQueue(async () => {
     if (!ids.length) return;
     const list = await api(chatPath(chatId, "/messages?limit=5"));
     const last = (Array.isArray(list) ? list : []).filter((m) => m.role !== "system").pop();
@@ -1620,7 +1736,6 @@ function showDoorway(chatId, ids) {
     });
     refreshChatMessages(chatId);
   });
-  sweepChain = run.catch(() => {});
   return run.catch((error) => marinara.log.warn("Could not show the doorway", error));
 }
 
@@ -1631,11 +1746,11 @@ function showDoorway(chatId, ids) {
 // card with no line of their own in this chat and only once the chat has begun (a user message); a card that was here
 // before keeps its past (Who's here handles leaving). The cards already seen are kept in chat metadata (kulisyCastSeen);
 // the first look at a chat only records them. Checked when a chat opens or its cast changes, after Marinara saves the
-// cast, and before every generation (another device may have added them).
+// cast, and before every generation (another device may have added them; that check gets the chat already read).
 let newcomerChain = Promise.resolve();
-function checkNewcomers(chatId) {
+function checkNewcomers(chatId, chat = null) {
   newcomerChain = newcomerChain
-    .then(() => doCheckNewcomers(chatId))
+    .then(() => doCheckNewcomers(chatId, chat))
     .catch((error) => marinara.log.warn("Could not check for newcomers", error));
   return newcomerChain;
 }
@@ -1645,14 +1760,25 @@ function isDoorway(message, id) {
   if (extra.hiddenFromAI === true) return false;
   return !(Array.isArray(extra.hiddenFromAICharacterIds) && extra.hiddenFromAICharacterIds.includes(id));
 }
-async function doCheckNewcomers(chatId) {
-  if (!chatId) return;
-  const chat = await api(chatPath(chatId));
-  if (chat.mode === "game") return;
+function castSeen(chat) {
   const meta = parseMaybeJson(chat.metadata, {}) || {};
   const ids = (parseMaybeJson(chat.characterIds, []) || []).filter((id) => typeof id === "string");
   const seen = Array.isArray(meta[CAST_SEEN_KEY]) ? meta[CAST_SEEN_KEY] : null;
-  if (seen && seen.length === ids.length && ids.every((id) => seen.includes(id))) return;
+  return { ids, seen, same: !!seen && seen.length === ids.length && ids.every((id) => seen.includes(id)) };
+}
+async function doCheckNewcomers(chatId, given) {
+  if (!chatId) return;
+  let chat = given || (await api(chatPath(chatId)));
+  if (chat.mode === "game") return;
+  let cast = castSeen(chat);
+  if (cast.same) return;
+  // The given chat was read before this check waited its turn: the check before it may have recorded the newcomers.
+  if (given) {
+    chat = await api(chatPath(chatId));
+    cast = castSeen(chat);
+    if (cast.same) return;
+  }
+  const { ids, seen } = cast;
   const added = seen ? ids.filter((id) => !seen.includes(id)) : [];
   const marked = [];
   if (added.length) {
@@ -1721,6 +1847,7 @@ async function toggleAway(id) {
       body: JSON.stringify({ [AWAY_KEY]: away }),
     });
     refreshChatDetail(chatId);
+    state.awayVersion += 1;
     if (state.chatId === chatId && state.chat) {
       state.chat.away = away;
       renderAll();
@@ -1754,6 +1881,7 @@ async function returnAll() {
       body: JSON.stringify({ [AWAY_KEY]: {} }),
     });
     refreshChatDetail(chatId);
+    state.awayVersion += 1;
     if (state.chatId === chatId && state.chat) {
       state.chat.away = {};
       renderAll();
@@ -1804,7 +1932,7 @@ async function sendWhisper() {
       await api(chatPath(chatId, "/messages"), { method: "POST", body: JSON.stringify(allLine(chatId, allText)) });
       firstSent = true;
     }
-    const whisperKulisy = { kind: "whisper", turn: 1 };
+    const whisperKulisy = { kind: "whisper" };
     if (away.length) whisperKulisy.away = away;
     await api(chatPath(chatId, "/messages"), {
       method: "POST",
@@ -1818,13 +1946,18 @@ async function sendWhisper() {
     });
     el.all.value = "";
     el.whisper.value = "";
+    fitField(el.all);
+    fitField(el.whisper);
     const refreshed = refreshChatMessages(chatId);
     const next = state.chat.groupResponseOrder === "manual" ? t("next_manual") : t("next_auto");
     setStatus(refreshed ? t("sent", { next }) : t("sent_reopen", { next }), "ok");
   } catch (error) {
     marinara.log.error("Whisper not sent", error);
     setStatus(firstSent ? t("whisper_half") : t("not_sent", { err: error.message }), "error");
-    if (firstSent) el.all.value = "";
+    if (firstSent) {
+      el.all.value = "";
+      fitField(el.all);
+    }
     refreshChatMessages(chatId);
   } finally {
     state.busy = false;
@@ -1841,6 +1974,7 @@ async function sendWhisper() {
 const ear = {
   sig: "", // chat + cast the fields were drawn for
   entries: {}, // characterId → { id, content, depth }
+  loaded: false, // entries have been read (no writes before that, to avoid duplicates)
   rows: {}, // characterId → { textarea, quiet, loud, stateEl, loudMode, dirty, timer }
   clearArmed: null, // "Erase all": the first tap arms it for 3 s, the second erases
   chain: Promise.resolve(),
@@ -1885,6 +2019,7 @@ function clickEarClear() {
     if (row.timer !== null) marinara.clearTimeout(row.timer);
     row.timer = null;
     row.textarea.value = "";
+    fitField(row.textarea);
     row.dirty = true;
     void earQueue(() => saveEar(chatId, id));
   }
@@ -2000,6 +2135,21 @@ function placeEar() {
   const target = id && scene.rows[id];
   const row = id && ear.rows[id];
   if (target && row && row.wrap.parentNode !== target.ear) target.ear.replaceChildren(row.wrap);
+  if (row) fitField(row.textarea);
+}
+
+// The text fields grow with their text up to half the visible screen: a phone has no resize handle (01.12).
+// A field out of sight (folded, not placed) has no height to measure; it is fitted when shown or focused.
+const GROWING_FIELDS = "#kulisy-all, #kulisy-whisper, .kulisy-ear-row textarea";
+function fitField(area) {
+  if (!area.isConnected || !area.offsetParent) return;
+  const cap = Math.floor((window.visualViewport ? window.visualViewport.height : window.innerHeight) / 2);
+  const scrollTop = panel.scrollTop;
+  area.style.height = "auto";
+  const height = area.scrollHeight + area.offsetHeight - area.clientHeight;
+  area.style.height = `${Math.min(height, cap)}px`;
+  area.style.overflowY = height > cap ? "auto" : "hidden";
+  panel.scrollTop = scrollTop;
 }
 
 async function loadEar(chatId) {
@@ -2036,6 +2186,7 @@ async function loadEar(chatId) {
   }
   if (state.chatId !== chatId) return;
   ear.entries = entries;
+  ear.loaded = true;
   feel.entries = feelEntries;
   feel.loaded = true;
   reconcileFeel(chatId);
@@ -2046,6 +2197,7 @@ async function loadEar(chatId) {
     if (row.dirty || document.activeElement === row.textarea) continue;
     const entry = entries[id];
     row.textarea.value = entry ? entry.content : "";
+    fitField(row.textarea);
     row.loudMode = entry ? entry.depth <= EAR_LOUD_DEPTH : false;
     paintEarRow(id);
   }
@@ -2072,6 +2224,10 @@ async function saveEar(chatId, id) {
   if (!state.chat || state.chatId !== chatId) return;
   const row = ear.rows[id];
   if (!row) return;
+  if (!ear.loaded) {
+    setEarRowState(id, t("ear_not_loaded"), "error");
+    return;
+  }
   row.dirty = false;
   const text = row.textarea.value.trim();
   const depth = row.loudMode ? EAR_LOUD_DEPTH : earQuietDepth();
@@ -2136,8 +2292,9 @@ const feel = {
   data: {}, // characterId → [{ e, lv, to }]
   entries: {}, // characterId → { id, content, depth } — the lorebook entry
   loaded: false, // entries have been read (no writes before that, to avoid duplicates)
-  open: null, // whose palette is open
-  queued: new Set(), // who already has a save queued
+  queued: new Map(), // id → whether the save already queued for them writes the metadata too
+  dirty: new Map(), // id → taps here not yet in metadata; only these keep their value over another device's
+  taps: 0, // grows on every tap, so a stale chat read never overwrites a newer tap
   rowState: {}, // id → { text, kind }
   retries: {}, // id → failed saves in a row
 };
@@ -2196,7 +2353,7 @@ function feelText(id) {
   return [t("feel_head", { name: state.names[id] || t("character") }), ...lines, tail.join(" ")].join("\n");
 }
 
-// An emotion's emoji in its own span: the Damask theme draws Leah's icon over .kulisy-ei[data-e] (its 98-offstage.css).
+// An emotion's emoji in its own span: the Damask theme draws its own icon over .kulisy-ei[data-e] (its 98-offstage.css).
 function feelIcon(key, cls = "kulisy-ei") {
   const icon = document.createElement("span");
   icon.className = cls;
@@ -2205,15 +2362,6 @@ function feelIcon(key, cls = "kulisy-ei") {
   icon.setAttribute("aria-hidden", "true");
   return icon;
 }
-// Intensity as 1–3 small diamonds.
-function levelDiamonds(lv, cls) {
-  const box = document.createElement("span");
-  box.className = cls;
-  box.setAttribute("aria-hidden", "true");
-  for (let i = 0; i < lv; i += 1) box.appendChild(document.createElement("b"));
-  return box;
-}
-
 // The open character's emotions: 16 buttons, then each chosen one with its intensity and "towards whom".
 function renderFeel() {
   paintScene();
@@ -2355,16 +2503,25 @@ function toggleFeelTarget(id, key, targetId, on) {
 }
 
 function queueFeelSave(id, withMeta = true) {
+  if (withMeta) {
+    feel.dirty.set(id, (feel.dirty.get(id) || 0) + 1);
+    feel.taps += 1;
+  }
   if (!feel.rowState[id] || feel.rowState[id].kind !== "busy") {
     feel.rowState[id] = { text: "…", kind: "busy" };
     renderFeel();
   }
-  if (feel.queued.has(id)) return;
-  feel.queued.add(id);
+  // a tap joining a queued entries-only save (reconcileFeel) makes it write the metadata too
+  if (feel.queued.has(id)) {
+    if (withMeta) feel.queued.set(id, true);
+    return;
+  }
+  feel.queued.set(id, withMeta);
   const chatId = state.chatId;
   void earQueue(async () => {
+    const meta = feel.queued.get(id);
     feel.queued.delete(id);
-    await saveFeel(chatId, id, withMeta);
+    await saveFeel(chatId, id, meta);
   });
 }
 
@@ -2380,12 +2537,42 @@ function reconcileFeel(chatId) {
     if (!entry && !text) continue;
     if (entry && entry.content === text && entry.depth === depth) continue;
     if (feel.queued.has(id)) continue;
-    feel.queued.add(id);
+    feel.queued.set(id, false);
     void earQueue(async () => {
+      const meta = feel.queued.get(id);
       feel.queued.delete(id);
-      await saveFeel(chatId, id, false);
+      await saveFeel(chatId, id, meta);
     });
   }
+}
+
+// Emotions are one map per chat in metadata, and the metadata PATCH replaces it whole: before writing, the characters not
+// tapped here take what another device saved. Returns whether any of them changed.
+function adoptFeelings(fresh, slots) {
+  let changed = false;
+  for (const slot of slots) {
+    if (feel.dirty.has(slot)) continue;
+    if (JSON.stringify(fresh[slot] || null) === JSON.stringify(feel.data[slot] || null)) continue;
+    if (fresh[slot]) feel.data[slot] = fresh[slot];
+    else delete feel.data[slot];
+    changed = true;
+  }
+  return changed;
+}
+// Tells themes and other extensions at once (e.g. a portrait theme switches the picture): { chatId, feelings }. Sent on
+// a save here and when the open panel takes in another device's emotions.
+function announceFeelings(chatId) {
+  window.dispatchEvent(new CustomEvent("offstage:feelings", { detail: { chatId, feelings: JSON.parse(JSON.stringify(feel.data)) } }));
+}
+// Runs inside earQueue. Their entries were rewritten by that device too: re-read them, or a later save here would skip a
+// write it thinks is already there.
+async function mergeOtherFeelings(chatId) {
+  const chat = await api(chatPath(chatId));
+  if (!state.chat || state.chatId !== chatId) return;
+  const meta = parseMaybeJson(chat.metadata, {}) || {};
+  if (!adoptFeelings(sanitizeFeelings(meta[FEEL_KEY], state.chat.slots), state.chat.slots)) return;
+  renderFeel();
+  await loadEar(chatId);
 }
 
 async function saveFeel(chatId, id, withMeta) {
@@ -2394,15 +2581,21 @@ async function saveFeel(chatId, id, withMeta) {
     setFeelRowState(id, t("feel_not_loaded"), "error");
     return;
   }
-  const text = feelText(id);
-  const depth = earQuietDepth();
-  const existing = feel.entries[id];
-  const lorebookId = state.chat.earLorebookId;
   try {
     if (withMeta) {
+      await mergeOtherFeelings(chatId);
+      if (state.chatId !== chatId) return;
+    }
+    // read after the merge (it may have re-read the entries), before the next wait (the chat may be switched then)
+    const text = feelText(id);
+    const depth = earQuietDepth();
+    const existing = feel.entries[id];
+    const lorebookId = state.chat.earLorebookId;
+    if (withMeta) {
+      const sent = new Map(feel.dirty);
       await api(chatPath(chatId, "/metadata"), { method: "PATCH", body: JSON.stringify({ [FEEL_KEY]: feel.data }) });
-      // tell themes and other extensions at once (e.g. a portrait theme switches the picture): { chatId, feelings }
-      window.dispatchEvent(new CustomEvent("offstage:feelings", { detail: { chatId, feelings: JSON.parse(JSON.stringify(feel.data)) } }));
+      for (const [slot, n] of sent) if (feel.dirty.get(slot) === n) feel.dirty.delete(slot);
+      announceFeelings(chatId);
     }
     if (!text) {
       if (existing && lorebookId) {
@@ -2466,8 +2659,7 @@ async function saveFeel(chatId, id, withMeta) {
 // A personal button beats "Everyone". A short instruction is built from it and stored in the
 // "in their ear" lorebook as "Mode — <name>": constant, include → that character only. It goes
 // into the preset's {{outlet::Offstage}} (or {{outlet::Режим}}) if there is one, else depth 0.
-// Instruction texts are in MODE_TEXTS below; the player's own ones come from the Texts tab (promptOwn). Old custom
-// Russian edits from storage "modeTexts" are taken into the Texts tab's "prompts" (withOldModeTexts).
+// Instruction texts are in MODE_TEXTS below; the player's own ones come from the Texts tab (promptOwn).
 
 const MODE_FORMS = [
   { key: "dialog", word: { ru: "Диалог", en: "Dialogue" }, badge: { ru: "диалог", en: "dialogue" } },
@@ -2482,14 +2674,17 @@ const MODE_LENGTHS = [
 const MODE_DEPTH = 0; // without a preset slot — right next to the turn (at depth 1 DeepSeek ignored the length)
 const MODE_OUTLETS = ["Offstage", "Режим"]; // {{outlet::…}} names the panel looks for in the preset
 
-// Where the mode entry goes in this chat.
+// Where the mode entry goes in this chat; null while the preset is unknown (presetHasModeOutlet).
+const MODE_PLACE_HISTORY = { position: 2, depth: MODE_DEPTH, outletName: "" };
 function modePlace() {
+  if (state.chat && state.chat.modeOutlet === null) return null;
   return state.chat && state.chat.modeOutlet
     ? { position: 7, depth: MODE_DEPTH, outletName: state.chat.modeOutlet }
-    : { position: 2, depth: MODE_DEPTH, outletName: "" };
+    : MODE_PLACE_HISTORY;
 }
 function modeEntryFits(entry, text) {
   const place = modePlace();
+  if (!place) return !!entry && entry.content === text;
   return (
     !!entry &&
     entry.content === text &&
@@ -2789,14 +2984,16 @@ async function saveMode(chatId) {
         continue;
       }
       if (modeEntryFits(existing, text)) continue;
-      const place = modePlace();
+      const known = modePlace();
       if (existing && lorebookId) {
+        const place = known || {};
         await api(`/api/lorebooks/${encodeURIComponent(lorebookId)}/entries/${encodeURIComponent(existing.id)}`, {
           method: "PATCH",
           body: JSON.stringify({ content: text, ...place, enabled: true }),
         });
         mode.entries[id] = { ...existing, content: text, ...place };
       } else {
+        const place = known || MODE_PLACE_HISTORY; // a later read of the preset moves it (reconcileMode)
         const bookId = await ensureEarLorebook(chatId);
         const created = await api(`/api/lorebooks/${encodeURIComponent(bookId)}/entries`, {
           method: "POST",
@@ -2844,6 +3041,7 @@ function setLanguage(next, persist) {
   if (!LANGS.includes(next) || next === lang) return;
   lang = next;
   applyStaticTexts();
+  paintLoadError();
   disarmEarClear();
   for (const row of Object.values(ear.rows)) {
     row.label.textContent = t("sec_ear");
@@ -2879,6 +3077,7 @@ function setLanguage(next, persist) {
 // Another device may have switched the language: pick it up before touching any entries.
 async function refreshLanguage() {
   try {
+    const savesBefore = hearersSaving === 0 ? hearersSaves : -1;
     const fresh = await marinara.storage.get();
     if (fresh && LANGS.includes(fresh.lang) && fresh.lang !== lang) setLanguage(fresh.lang, false);
     // the die's options may have been changed on another device
@@ -2898,11 +3097,22 @@ async function refreshLanguage() {
         fel.devOn.checked = dev;
         paintPages();
       }
-      const own = sanitizePrompts(withOldModeTexts(fresh.prompts, fresh.modeTexts));
+      const own = sanitizePrompts(fresh.prompts);
       if (JSON.stringify(own) !== JSON.stringify(prompts.own)) {
         prompts.own = own;
         if (!prompts.open) renderPrompts();
       }
+      // "who hears", from another device (not if a tap here was saved or is being saved since this read began)
+      const hearers = readHearers(fresh);
+      if (hearersSaving === 0 && hearersSaves === savesBefore && JSON.stringify(hearers) !== JSON.stringify(state.hearers)) {
+        state.hearers = hearers;
+        renderWho();
+      }
+      // the startup read failed on the very first run: the language picked then is saved now
+      if (!savedRead && !LANGS.includes(fresh.lang)) {
+        marinara.storage.patch({ lang }).catch((error) => marinara.log.warn("Could not save the language", error));
+      }
+      savedRead = true;
     }
   } catch (error) {
     marinara.log.warn("Could not re-read the language", error);
@@ -2939,16 +3149,12 @@ const FATE_EDGES = { easy: { fail: 5, cost: 10 }, normal: { fail: 7, cost: 13 },
 const FATE_OUTCOMES = ["success", "cost", "fail"];
 const FATE_TEXT = {
   ru: {
-    die: "Попытка: бросить кубик",
-    head: "Попытка — насколько трудно?",
     who: "Кто пытается",
     me: "Я",
     how: "Насколько трудно?",
     easy: "Легко",
     normal: "Нормально",
     hard: "Трудно",
-    need_text: "Сначала напиши, что пытаешься сделать.",
-    need_char: "Сначала напиши, что {name} пытается сделать.",
     note_char: "🎲 {name} · {d} · {r} — {o}",
     guide_char:
       "Попытка ({name}): «{a}». Получится или нет — уже решено броском кубика, менять это нельзя: {o} Сыграй именно этот исход — ясно, не смягчая и не переигрывая его. Никого не зови через @ и не пиши «@» в тексте. Кубик и бросок не упоминай.",
@@ -2964,15 +3170,6 @@ const FATE_TEXT = {
     g_success: "УСПЕХ — получается, как задумано.",
     g_cost: "УСПЕХ С ЦЕНОЙ — получается, но за это приходится заплатить: потерей, риском, осложнением или уступкой.",
     g_fail: "ПРОВАЛ — не получается, и у неудачи есть последствия.",
-    card: "Судьба",
-    close: "Закрыть",
-    sec_try: "Попытка",
-    what: "Что пробует",
-    what_ph: "Например: незаметно стянуть ключ со стола",
-    what_ph_me: "Как обычный ход: *Оглядываюсь в поисках альбома*",
-    how_roll: "Насколько трудно? — тап бросает кубик",
-    no_input: "Здесь попытку не сделать: нужно поле ввода ролевого чата.",
-    box_busy: "В поле ввода маринары уже есть текст — отправь или сотри его.",
     armed_secret: "Тайный бросок ждёт ответа",
     move: "Кулисы: что приложить к ходу",
     move_try: "Попытка",
@@ -3004,6 +3201,9 @@ const FATE_TEXT = {
     write_me: "Напиши, что пробуешь, и нажми «Отправить».",
     write_char: "Напиши, что {name} пытается сделать, и нажми «Отправить».",
     char_gone: "{name} сейчас не здесь — попытку не сделать.",
+    mark_no_reply: "Ответа нет — бросок не записан.",
+    mark_failed: "Не удалось отметить ответ — в журнале этого хода не будет.",
+    unmark_failed: "Не удалось снять бросок с сообщения — он остался и уйдёт в ответ.",
     deck_loading: "Колода ещё загружается — попробуй через секунду.",
     sec_die: "Ход",
     surprise: "Сюрприз",
@@ -3086,7 +3286,6 @@ const FATE_TEXT = {
     deck_more: "ещё ⋯",
     deck_where_folder_short: "общая для папки «{name}»",
     deck_where_chat_short: "только этот чат",
-    sec_log: "Журнал бросков",
     log_empty: "В этом чате бросков ещё не было.",
     log_secret: "тайный — тап, чтобы открыть",
     log_was_secret: "был тайным",
@@ -3097,12 +3296,9 @@ const FATE_TEXT = {
     tone_cozy: "Мелочь",
     tone_tense: "Поворот",
     tone_danger: "Встряска",
-    deck_draw: "Тянуть карты",
     deck_count: "{left} из {all}",
     deck_group_count: "{left} из {all}",
     deck_none: "Карт пока нет",
-    deck_edit: "Изменить ›",
-    deck_cards: "Карты колоды",
     deck_armed: "Ждут ответа: {list}",
     deck_armed_one: "Ждёт ответа: {list}",
     deck_armed_secret: "Тайные карты ждут ответа",
@@ -3126,10 +3322,6 @@ const FATE_TEXT = {
     deck_clear_sure: "Точно убрать все?",
     deck_undo: "Вернуть",
     deck_undo_text: "Убрано карт: {n}.",
-    sec_truth: "Правда или ложь",
-    truth_roll: "Бросить на следующий ответ",
-    truth_hint:
-      "Ответ на твой следующий вопрос будет правдой или ложью — решает тайный бросок. Что выпало — в журнале, по тапу.",
     truth_armed: "Тайный бросок ждёт ответа",
     truth_already: "Бросок уже ждёт ответа.",
     log_truth: "Правда или ложь",
@@ -3148,8 +3340,6 @@ const FATE_TEXT = {
     deck_bulk_full: "Не поместилось: {n} — в колоде до {max} карт.",
     deck_bulk_none: "Не нашёл ни одной карты: одна строка — одна карта.",
     deck_save_error: "Не получилось сохранить колоду.",
-    deck_where_folder: "Общая для всех сцен папки «{name}».",
-    deck_where_chat: "Только для этого чата: он не в папке. Чаты одной папки тянут из общей колоды.",
     deck_guide_many:
       "Колода событий: в этом ответе в сцене должно случиться ровно одно новое событие. Выбери из вариантов одно — то, что уместнее всего сейчас: {list}. Введи его естественно, через то, что происходит в сцене, и дай персонажу на него отреагировать. Остальные варианты в этом ответе не случаются: не вводи их, не упоминай и не намекай на них. Не пиши за {{user}} ни слов, ни мыслей. Никого не зови через @ и не пиши «@» в тексте. Не упоминай колоду, карты и выбор.",
     deck_guide_one:
@@ -3166,8 +3356,6 @@ const FATE_TEXT = {
     log_deck_secret: "тайные карты — тап, чтобы открыть",
     log_deck_from: "из: {list}",
     log_deck_unknown: "какая сыграна — не понял",
-    sec_secrets: "Жизнь за кадром",
-    secret_who: "С кем",
     secret_len: "Сколько его не было",
     secret_len_start: "Когда это было",
     secret_kind: "Что случилось",
@@ -3194,7 +3382,6 @@ const FATE_TEXT = {
     secret_failed: "Не получилось: {err}",
     secret_save_error: "Не получилось сохранить конверты.",
     secret_done: "Готово: конверт запечатан.",
-    secret_none: "Конвертов пока нет.",
     secret_sealed: "запечатан — тап, чтобы прочитать",
     secret_closed: "тап — прочитать",
     secret_read: "тап — свернуть",
@@ -3203,8 +3390,6 @@ const FATE_TEXT = {
     secret_over: "{name}: тайн больше {n} — старые можно забыть.",
     secret_forget_old: "Забыть самую старую",
     secret_offer: "{name}: что с ним было? ›",
-    secret_hint:
-      "Что случилось с персонажем, пока его не видели: он это помнит, а ты — нет, пока не откроешь конверт. «Наугад» — вид решает тайный бросок, «Как в колоде» — «Сила событий» колоды. Если персонаж только входит в сцену (добавлен в чат или вернулся), модель допишет, как он сюда попал. Конверты общие для всех сцен папки.",
     secret_book: "Тайны — {name}",
     secret_book_bare: "Тайны",
     secret_book_desc:
@@ -3254,16 +3439,12 @@ const FATE_TEXT = {
       "Закулисье — {name} ({when}); {{user}} об этом не знает:\n{story}\n\nКак с этим играть: это настоящая память персонажа, другой версии нет. Видимые следы (рана, новая вещь, усталость) видны сразу. О самом случившемся персонаж не заговаривает первым и не выкладывает всё сразу — только когда к месту. Если спросят — отвечает от этой истории, в своём характере: может рассказать, недоговорить или уйти от ответа, но не придумывает другую. Не упоминай кубики и броски.",
   },
   en: {
-    die: "Attempt: roll the die",
-    head: "Attempt — how hard?",
     who: "Who attempts",
     me: "Me",
     how: "How hard?",
     easy: "Easy",
     normal: "Normal",
     hard: "Hard",
-    need_text: "First write what you are trying to do.",
-    need_char: "First write what {name} is trying to do.",
     note_char: "🎲 {name} · {d} · {r} — {o}",
     guide_char:
       "Attempt ({name}): “{a}”. Whether it comes off is already decided by a die roll and cannot change: {o} Play exactly this outcome — clearly, without softening or overturning it. Don't call anyone with @ and don't write “@” in the text. Don't mention the die or the roll.",
@@ -3279,15 +3460,6 @@ const FATE_TEXT = {
     g_success: "SUCCESS — it works as intended.",
     g_cost: "SUCCESS AT A COST — it works, but there is a price: a loss, a risk, a complication or a concession.",
     g_fail: "FAILURE — it doesn't work, and the failure has consequences.",
-    card: "Fate",
-    close: "Close",
-    sec_try: "Attempt",
-    what: "What is attempted",
-    what_ph: "E.g. slip the key off the desk unseen",
-    what_ph_me: "As a normal turn: *I look around for my sketchbook*",
-    how_roll: "How hard? — a tap rolls the die",
-    no_input: "No attempt here: it needs a roleplay chat's message box.",
-    box_busy: "Marinara's message box already has text — send or clear it first.",
     armed_secret: "A secret roll waits for a reply",
     move: "Offstage: add to this turn",
     move_try: "Attempt",
@@ -3319,6 +3491,9 @@ const FATE_TEXT = {
     write_me: "Write what you try, then press Send.",
     write_char: "Write what {name} tries to do, then press Send.",
     char_gone: "{name} is not here now — no attempt.",
+    mark_no_reply: "No reply — the roll was not recorded.",
+    mark_failed: "Couldn't mark the reply — this turn won't be in the log.",
+    unmark_failed: "Couldn't take the roll off the message — it stays and goes to the reply.",
     deck_loading: "The deck is still loading — try again in a second.",
     sec_die: "Turn",
     surprise: "Surprise",
@@ -3400,7 +3575,6 @@ const FATE_TEXT = {
     deck_more: "more ⋯",
     deck_where_folder_short: "shared by the “{name}” folder",
     deck_where_chat_short: "this chat only",
-    sec_log: "Roll log",
     log_empty: "No rolls in this chat yet.",
     log_secret: "secret — tap to reveal",
     log_was_secret: "was secret",
@@ -3411,12 +3585,9 @@ const FATE_TEXT = {
     tone_cozy: "Minor",
     tone_tense: "Twist",
     tone_danger: "Shake-up",
-    deck_draw: "Draw cards",
     deck_count: "{left} of {all}",
     deck_group_count: "{left} of {all}",
     deck_none: "No cards yet",
-    deck_edit: "Edit ›",
-    deck_cards: "Deck cards",
     deck_armed: "Waiting for a reply: {list}",
     deck_armed_one: "Waiting for a reply: {list}",
     deck_armed_secret: "Secret cards wait for a reply",
@@ -3440,10 +3611,6 @@ const FATE_TEXT = {
     deck_clear_sure: "Remove all for sure?",
     deck_undo: "Bring back",
     deck_undo_text: "Cards removed: {n}.",
-    sec_truth: "Truth or lie",
-    truth_roll: "Roll for the next reply",
-    truth_hint:
-      "The answer to your next question will be the truth or a lie — a secret roll decides. Tap its line in the log to see which.",
     truth_armed: "A secret roll waits for the reply",
     truth_already: "A roll is already waiting for the reply.",
     log_truth: "Truth or lie",
@@ -3462,8 +3629,6 @@ const FATE_TEXT = {
     deck_bulk_full: "Didn't fit: {n} — a deck holds up to {max} cards.",
     deck_bulk_none: "No cards found: one line — one card.",
     deck_save_error: "Could not save the deck.",
-    deck_where_folder: "Shared by every scene in the “{name}” folder.",
-    deck_where_chat: "For this chat only: it is not in a folder. Chats of one folder draw from a shared deck.",
     deck_guide_many:
       "Event deck: exactly one new event must happen in the scene in this reply. Pick one option — the one that fits best right now: {list}. Bring it in naturally, through what is happening in the scene, and let the character react to it. The other options don't happen in this reply: don't bring them in, mention them or hint at them. Don't write {{user}}'s words or thoughts. Don't call anyone with @ and don't write “@” in the text. Don't mention the deck, the cards or the choice.",
     deck_guide_one:
@@ -3480,8 +3645,6 @@ const FATE_TEXT = {
     log_deck_secret: "secret cards — tap to reveal",
     log_deck_from: "from: {list}",
     log_deck_unknown: "couldn't tell which was played",
-    sec_secrets: "Life off-screen",
-    secret_who: "Who",
     secret_len: "How long they were away",
     secret_len_start: "When it was",
     secret_kind: "What happened",
@@ -3508,7 +3671,6 @@ const FATE_TEXT = {
     secret_failed: "Didn't work: {err}",
     secret_save_error: "Could not save the envelopes.",
     secret_done: "Done: the envelope is sealed.",
-    secret_none: "No envelopes yet.",
     secret_sealed: "sealed — tap to read",
     secret_closed: "tap to read",
     secret_read: "tap to fold",
@@ -3517,8 +3679,6 @@ const FATE_TEXT = {
     secret_over: "{name}: more than {n} secrets — old ones can be forgotten.",
     secret_forget_old: "Forget the oldest",
     secret_offer: "{name}: what happened to them? ›",
-    secret_hint:
-      "What happened to a character while nobody saw: they remember it, you don't — until you open the envelope. “Random” — the kind is a secret roll, “As the deck” — the deck's “Event size”. If the character is just entering the scene (added to the chat or back), the model also writes how they got here. Envelopes are shared by every scene in the folder.",
     secret_book: "Secrets — {name}",
     secret_book_bare: "Secrets",
     secret_book_desc:
@@ -3568,7 +3728,7 @@ const FATE_TEXT = {
       "Backstage — {name} ({when}); {{user}} doesn't know about it:\n{story}\n\nHow to play it: this is the character's real memory, there is no other version. Visible traces (a wound, a new thing, tiredness) show at once. The character doesn't bring it up first or tell it all at once — only when it fits. If asked, they answer from this story, in character: they may tell it, leave things out or dodge, but never make up another. Don't mention dice or rolls.",
   },
 };
-// ---------- developer mode (0.9.27, Leah 20.10): the texts Offstage sends to the model, editable ----------
+// ---------- developer mode (0.9.27, 20.10): the texts Offstage sends to the model, editable ----------
 // The player's own texts live in Offstage's storage "prompts" = { ru: { "fate:guide": { t, b } }, en: {…} }: t — the
 // player's text, b — the built-in text it was written over (a newer built-in text shows "the original changed").
 // A text missing a slot ({o}, {name}…) of its built-in one is never used. Edited in the Texts tab (renderPrompts).
@@ -3661,18 +3821,6 @@ function sanitizePrompts(raw) {
   }
   return out;
 }
-// Mode texts edited before 0.9.30 (storage "modeTexts", Russian only) become the player's texts here.
-function withOldModeTexts(raw, old) {
-  const out = raw && typeof raw === "object" ? JSON.parse(JSON.stringify(raw)) : {};
-  if (!old || typeof old !== "object") return out;
-  for (const [key, built] of Object.entries(MODE_TEXTS.ru)) {
-    const text = typeof old[key] === "string" ? old[key].trim() : "";
-    if (!text || text === built) continue;
-    out.ru = out.ru && typeof out.ru === "object" ? out.ru : {};
-    if (!out.ru[`mode:${key}`]) out.ru[`mode:${key}`] = { t: text, b: built };
-  }
-  return out;
-}
 // which groups of the Texts tab are unfolded — each device remembers its own
 const PROMPT_GROUPS_KEY = "kulisy-dev-groups";
 function loadPromptGroups() {
@@ -3691,7 +3839,7 @@ function savePromptGroups() {
   }
 }
 const prompts = {
-  own: sanitizePrompts(withOldModeTexts(saved.prompts, saved.modeTexts)),
+  own: sanitizePrompts(saved.prompts),
   groups: loadPromptGroups(),
   pending: null, // an uploaded set waiting for "Upload": { own, n, skipped }
   setNote: "",
@@ -3733,7 +3881,7 @@ const fate = {
   log: [], // [{ id, at, f, extra }] — this chat's rolls, newest first
   logSeq: 0,
   logTimer: null,
-  pending: null, // { chatId, d, r, o, s, lang, at, msgDone } — my roll, not yet handed to a generation
+  pending: {}, // chatId -> { chatId, d, r, o, s, lang, at, msgDone, msgId, cancelled } — my roll, not yet handed to a generation
   marks: [], // [{ chatId, rec, at }] — a character's roll, waiting for their reply to be written on
   who: "me", // "me" | characterId — picked in the open menu
   plan: null, // { chatId, who, d } — an attempt picked in the move menu, rolled only when the turn is sent
@@ -3744,7 +3892,7 @@ const fate = {
   flash: null,
   flashTimer: null,
 };
-// 0.9.21 (Leah 19.10, the new interface, piece 5): the whisper from the move menu — who hears is the chat's checked
+// 0.9.21 (19.10, the new interface, piece 5): the whisper from the move menu — who hears is the chat's checked
 // hearers (state.hearers, shared with the panel); the whisper itself is written in Marinara's box.
 const whisper = {
   plan: null, // { chatId, all } — armed: the next message sent in this chat is the whisper; all — "what everyone sees"
@@ -3779,7 +3927,7 @@ function fateLine(f) {
 function fateBadge(extra) {
   const kulisy = extra && extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : null;
   const f = kulisy && kulisy.fate;
-  // a secret roll never shows under the message, revealed or not — it opens only in the card's log (Leah, 18.10)
+  // a secret roll never shows under the message, revealed or not — it opens only in the card's log (18.10)
   if (!f || !FATE_EDGES[f.d] || !FATE_OUTCOMES.includes(f.o) || f.s) return null;
   return fateLine(f);
 }
@@ -3787,16 +3935,12 @@ function fateBadge(extra) {
 function sendButton() {
   return document.querySelector(".mari-chat-input .mari-chat-send-btn");
 }
-// Marinara's send button turns into "stop" while a reply streams and into a spinner while busy.
-function sendBusy(send) {
-  return send.disabled || sendStreaming(send);
-}
-// Only "a reply is under way": with an empty box Marinara may also disable the button (Manual order, 0.9.6 on Leah's chats).
+// Only "a reply is under way": with an empty box Marinara may also disable the button (Manual order, 0.9.6 on real chats).
 function sendStreaming(send) {
   return !!send.querySelector('svg[class*="stop"], .animate-spin');
 }
 
-// 0.9.17 (Leah 19.10, the new interface, piece 1): the die became the move button 🎭 — everything that goes with this
+// 0.9.17 (19.10, the new interface, piece 1): the die became the move button 🎭 — everything that goes with this
 // turn (an attempt, an event card, truth or lie) is picked in its menu and shows as a chip above Marinara's box; the
 // chip's × takes it back. An attempt is rolled only when the turn is sent: "me" — when Marinara's request goes out
 // (planTurn), a character — by catching the send and rewriting the box into "/guided …" first (firePlan).
@@ -3817,7 +3961,6 @@ function placeDie() {
     fate.die = document.createElement("button");
     fate.die.type = "button";
     fate.die.className = "kulisy-die kulisy-move";
-    fate.die.dataset.offstageNative = "";
     fate.die.textContent = "🎭";
     fate.die.setAttribute("aria-haspopup", "menu");
     fate.die.addEventListener("click", toggleFatePop);
@@ -3828,7 +3971,42 @@ function placeDie() {
 }
 
 function armedHere() {
-  return fate.pending && fate.pending.chatId === state.chatId ? fate.pending : null;
+  return (state.chatId && fate.pending[state.chatId]) || null;
+}
+// In Manual order the roll is already on the user's message (fateMessage): it comes off there too, or the next
+// generation would still carry it (wantsCarry) and the log would keep it.
+function cancelRoll() {
+  const p = armedHere();
+  if (!p) return;
+  delete fate.pending[p.chatId];
+  p.cancelled = true;
+  if (p.msgId) void unmarkFateMessage(p);
+  paintDie();
+}
+const cancelledRollMessages = new Set(); // a generation right after Cancel may still read the roll on the message
+async function unmarkFateMessage(p) {
+  cancelledRollMessages.add(p.msgId);
+  try {
+    await retryOnce(() => extraQueue(async () => {
+      const messages = await api(chatPath(p.chatId, "/messages?limit=12"));
+      const found = (Array.isArray(messages) ? messages : []).find((m) => m.id === p.msgId);
+      if (!found) return;
+      const extra = parseMaybeJson(found.extra, {}) || {};
+      const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+      if (!kulisy.fate) return;
+      const { fate: _, ...next } = kulisy;
+      await api(chatPath(p.chatId, `/messages/${encodeURIComponent(found.id)}/extra`), {
+        method: "PATCH",
+        body: JSON.stringify({ kulisy: next }),
+      });
+      patchCachedExtra(p.chatId, found.id, { ...extra, kulisy: next });
+    }));
+  } catch (error) {
+    marinara.log.warn("Could not take the cancelled roll off the message", error);
+    if (p.chatId === state.chatId) flashHint(ft("unmark_failed"));
+  }
+  scheduleBadges();
+  scheduleFateLog();
 }
 
 function planHere() {
@@ -3859,7 +4037,7 @@ function paintDie() {
   renderTry();
 }
 
-// 0.9.25 (Leah 20.10): the attempt in the Fate tab, for players who hide the move button — the menu's step, the same
+// 0.9.25 (20.10): the attempt in the Fate tab, for players who hide the move button — the menu's step, the same
 // plan and chip; only in Roleplay (Conversation has no box the attempt rewrites).
 // It runs from ensureDie, which a page observer calls on every DOM change: it redraws only when what it shows changed
 // (a redraw is a DOM change too).
@@ -3883,10 +4061,7 @@ function renderTry() {
     off.type = "button";
     off.className = "kulisy-clear";
     off.textContent = ft("cancel");
-    off.addEventListener("click", () => {
-      fate.pending = null;
-      paintDie();
-    });
+    off.addEventListener("click", cancelRoll);
     armed.append(text, off);
     fel.tryBody.replaceChildren(armed);
     return;
@@ -3948,7 +4123,6 @@ function ensureChips() {
   if (!fate.chips) {
     fate.chips = document.createElement("div");
     fate.chips.className = "kulisy-chips";
-    fate.chips.dataset.offstageNative = "";
     paintChips();
   }
   let row = box;
@@ -3992,9 +4166,7 @@ function paintChips() {
   const p = armedHere();
   if (p) {
     chips.push(
-      moveChip("🎲", rolledWords(p), "", () => {
-        fate.pending = null;
-      }),
+      moveChip("🎲", rolledWords(p), "", cancelRoll),
     );
   }
   const w = whisperHere();
@@ -4012,7 +4184,7 @@ function paintChips() {
     const text = hand.s ? ft("chip_event_secret") : tone ? ft("chip_event_tone", { tone }) : ft("chip_event");
     chips.push(
       moveChip("🃏", text, hand.s ? "" : hand.cards.map((c) => c.t).join(" · "), () => {
-        deck.pending = null;
+        delete deck.pending[hand.chatId];
         setDeckHint("");
         renderDeck();
       }),
@@ -4021,7 +4193,7 @@ function paintChips() {
   if (truthArmedHere()) {
     chips.push(
       moveChip("⚖️", ft("chip_truth"), "", () => {
-        truth.pending = null;
+        delete truth.pending[state.chatId];
         setTruthHint("");
         renderTruth();
       }),
@@ -4082,7 +4254,6 @@ function toggleFatePop() {
   const pop = document.createElement("div");
   // Marinara's own popup classes: a theme that dresses Marinara's input popups dresses this one too
   pop.className = "kulisy-fate-pop kulisy-move-pop mari-chat-style-surface mari-chat-input-popup";
-  pop.dataset.offstageNative = "";
   pop.setAttribute("role", "menu");
   const plan = planHere();
   fate.step = !!(plan || armedHere());
@@ -4155,9 +4326,8 @@ function renderMovePop() {
       // the roll is already in this chat (Manual order: on the message) — no second roll, only cancel
       step.append(
         fateItem(ft("cancel"), () => {
-          fate.pending = null;
+          cancelRoll();
           closeFatePop();
-          paintDie();
         }),
       );
     } else {
@@ -4361,7 +4531,6 @@ function showFlash(text, kind) {
   if (!text || !fateAnchor()) return;
   const flash = document.createElement("div");
   flash.className = `kulisy-fate-flash ${kind}`;
-  flash.dataset.offstageNative = "";
   flash.textContent = text;
   document.body.append(flash);
   placeAboveDie(flash);
@@ -4406,12 +4575,11 @@ function pickFate(d) {
 // impersonate, an empty send or the panel's whisper). From here it goes the die's old way (fate.pending).
 function planTurn(input, init) {
   const plan = fate.plan;
-  if (!plan || plan.who !== "me" || fate.pending) return;
+  if (!plan || plan.who !== "me" || fate.pending[plan.chatId]) return;
   const path = requestPath(input);
   const body = JSON.parse(init.body);
   if (path === "/api/generate") {
-    if (body.chatId !== plan.chatId || body.regenerateMessageId || body.continueMessageId || body.impersonate) return;
-    if (typeof body.userMessage !== "string" || !body.userMessage.trim()) return;
+    if (body.chatId !== plan.chatId || generateKind(body) !== "turn") return;
   } else if (path === `/api/chats/${plan.chatId}/messages`) {
     const extra = body.extra && typeof body.extra === "object" ? body.extra : {};
     if (body.role !== "user" || extra.kulisy) return;
@@ -4421,8 +4589,9 @@ function planTurn(input, init) {
   fate.plan = null;
   const r = d20();
   const o = fateOutcome(plan.d, r);
-  fate.pending = { chatId: plan.chatId, d: plan.d, r, o, s: fate.surprise ? 1 : 0, lang, at: Date.now(), msgDone: false };
-  flashFate(fate.pending);
+  const p = { chatId: plan.chatId, d: plan.d, r, o, s: fate.surprise ? 1 : 0, lang, at: Date.now(), msgDone: false };
+  fate.pending[plan.chatId] = p;
+  flashFate(p);
   paintDie();
 }
 
@@ -4486,13 +4655,6 @@ function rollAttempt(who, d, send, textarea) {
   const r = d20();
   const o = fateOutcome(d, r);
   const s = fate.surprise ? 1 : 0;
-  if (who === "me") {
-    fate.pending = { chatId: state.chatId, d, r, o, s, lang, at: Date.now(), msgDone: false };
-    flashFate(fate.pending);
-    paintDie();
-    clickSend(send);
-    return;
-  }
   // A character's attempt: Marinara's own "/guided respond for <name>: <direction>" — no message from the user.
   const name = state.names[who];
   const a = textarea.value.trim().replace(/\s+/g, " ");
@@ -4513,31 +4675,51 @@ async function markFateReplies(chatId) {
   const due = fate.marks.filter((m) => m.chatId === chatId);
   if (!due.length) return;
   fate.marks = fate.marks.filter((m) => m.chatId !== chatId);
+  const left = new Set(due);
   try {
-    const messages = await api(chatPath(chatId, "/messages?limit=12"));
-    const list = (Array.isArray(messages) ? messages : []).slice().reverse();
-    for (const mark of due) {
-      const found = list.find((m) => m.role === "assistant" && m.characterId === mark.who && msTime(m.createdAt) >= mark.at - 2000);
-      if (!found) continue;
-      const extra = parseMaybeJson(found.extra, {}) || {};
-      const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
-      if (kulisy.fate) continue;
-      const next = { ...kulisy, fate: mark.rec };
-      await api(chatPath(chatId, `/messages/${encodeURIComponent(found.id)}/extra`), {
-        method: "PATCH",
-        body: JSON.stringify({ kulisy: next }),
-      });
-      patchCachedExtra(chatId, found.id, { ...extra, kulisy: next });
-    }
-    scheduleBadges();
-    scheduleFateLog();
+    await retryOnce(() => extraQueue(async () => {
+      const messages = await api(chatPath(chatId, "/messages?limit=12"));
+      const list = (Array.isArray(messages) ? messages : []).slice().reverse();
+      for (const mark of [...left]) {
+        const found = list.find((m) => m.role === "assistant" && m.characterId === mark.who && msTime(m.createdAt) >= mark.at - 2000);
+        if (!found) {
+          left.delete(mark);
+          if (chatId === state.chatId) flashHint(ft("mark_no_reply"));
+          continue;
+        }
+        const extra = parseMaybeJson(found.extra, {}) || {};
+        const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+        if (!kulisy.fate) {
+          const next = { ...kulisy, fate: mark.rec };
+          await api(chatPath(chatId, `/messages/${encodeURIComponent(found.id)}/extra`), {
+            method: "PATCH",
+            body: JSON.stringify({ kulisy: next }),
+          });
+          patchCachedExtra(chatId, found.id, { ...extra, kulisy: next });
+        }
+        left.delete(mark);
+      }
+    }));
   } catch (error) {
     marinara.log.warn("Could not mark the roll on the reply", error);
+    if (chatId === state.chatId) flashHint(ft("mark_failed"));
+  }
+  scheduleBadges();
+  scheduleFateLog();
+}
+// A record that goes on a reply: a failed read or write is tried once more before the hint says it is lost.
+async function retryOnce(task) {
+  try {
+    return await task();
+  } catch (error) {
+    marinara.log.warn("Trying once more", error);
+    await new Promise((resolve) => marinara.setTimeout(resolve, 2000));
+    return task();
   }
 }
 // A regenerate is a new swipe of the reply, and every swipe keeps its own extra: the character's roll stays on the swipe
 // it was written to. Marinara replays the same guide, so the outcome is the same — the roll is carried to the swipe now
-// shown (only from a swipe with the very same guide). 0.9.6: Leah's regenerated rolls fell out of the log and the marker.
+// shown (only from a swipe with the very same guide). 0.9.6: regenerated rolls fell out of the log and the marker.
 // Only a character's attempt ("guide_char"): the user's own roll lives on the user's message, which a regenerate keeps.
 // The deck's draw (0.9.7) is carried the same way — the guide holds the drawn cards.
 const FATE_GUIDE_MARKS = [["Попытка (", "броском кубика"], ["Attempt (", "by a die roll"]];
@@ -4553,7 +4735,8 @@ function replayGuide(extra) {
 function guideHas(guide, marks) {
   return !!guide && marks.some((set) => set.every((mark) => guide.includes(mark)));
 }
-async function healFateSwipes(chatId, messages) {
+async function healFateSwipes(chatId) {
+  const messages = await api(chatPath(chatId, "/messages?limit=6"));
   let healed = 0;
   for (const m of Array.isArray(messages) ? messages : []) {
     if (m.role !== "assistant") continue;
@@ -4592,7 +4775,7 @@ async function afterGeneration(chatId) {
   await markDeckReplies(chatId);
   await markTruthReplies(chatId);
   try {
-    if (await healFateSwipes(chatId, await api(chatPath(chatId, "/messages?limit=6")))) scheduleFateLog();
+    if (await extraQueue(() => healFateSwipes(chatId))) scheduleFateLog();
   } catch (error) {
     marinara.log.warn("Could not check the reply for a roll", error);
   }
@@ -4642,7 +4825,7 @@ function renderPrompts() {
   for (const group of PROMPT_GROUPS) {
     const card = document.createElement("section");
     card.className = "kulisy-card kulisy-dev-group";
-    // folded by default (Leah 20.10: the list grew too long); a group with a text being edited stays open
+    // folded by default (20.10: the list grew too long); a group with a text being edited stays open
     const isOpen = prompts.groups.has(group.key) || group.items.some((item) => promptId(item) === prompts.open);
     const head = document.createElement("button");
     head.type = "button";
@@ -4716,7 +4899,7 @@ function renderPrompts() {
   fel.devGroups.replaceChildren(...cards);
 }
 
-// ---- the text set: all the player's texts as one file (0.9.32, Leah 20.10) ----
+// ---- the text set: all the player's texts as one file (0.9.32, 20.10) ----
 // The file: { offstage: "texts", version, texts: { ru|en: { "<src>:<key>": { t, b } } } }. Uploading replaces every
 // own text with the file's (after sanitizePrompts); nothing is written before the player confirms.
 function promptCount(own) {
@@ -4853,7 +5036,7 @@ async function applyPromptSet() {
   const pending = prompts.pending;
   if (!pending) return;
   try {
-    await marinara.storage.patch({ prompts: pending.own, modeTexts: {} });
+    await marinara.storage.patch({ prompts: pending.own });
   } catch (error) {
     marinara.log.warn("Could not upload the text set", error);
     prompts.setNote = ft("dev_set_error");
@@ -4958,7 +5141,7 @@ async function savePrompt(item) {
   if (text === built) delete next[lang][id];
   else next[lang][id] = { t: text, b: built };
   try {
-    await marinara.storage.patch({ prompts: next, modeTexts: {} });
+    await marinara.storage.patch({ prompts: next });
   } catch (error) {
     marinara.log.warn("Could not save the text", error);
     return fail(ft("dev_save_error"));
@@ -5055,8 +5238,6 @@ async function loadFateLog() {
   try {
     const messages = await api(chatPath(chatId, "/messages?limit=500"));
     if (seq !== fate.logSeq || chatId !== state.chatId) return;
-    await healFateSwipes(chatId, messages); // older regenerated rolls, from before 0.9.6
-    if (seq !== fate.logSeq || chatId !== state.chatId) return;
     const log = [];
     for (const m of Array.isArray(messages) ? messages : []) {
       const extra = parseMaybeJson(m.extra, {}) || {};
@@ -5070,6 +5251,8 @@ async function loadFateLog() {
       if (tr && TRUTH_OUTCOMES.includes(tr.o)) log.push({ id: m.id, at, key: "truth", f: tr, extra });
     }
     log.sort((a, b) => b.at - a.at);
+    await loadOtherNames(log.map((item) => item.f.who));
+    if (seq !== fate.logSeq || chatId !== state.chatId) return;
     fate.log = log;
     fate.logChat = chatId;
     fate.logError = false;
@@ -5140,11 +5323,20 @@ async function revealFate(item) {
   item.extra = { ...item.extra, kulisy: next };
   renderFateLog();
   try {
-    await api(chatPath(chatId, `/messages/${encodeURIComponent(item.id)}/extra`), {
-      method: "PATCH",
-      body: JSON.stringify({ kulisy: next }),
+    await extraQueue(async () => {
+      const messages = await api(chatPath(chatId, "/messages?limit=500"));
+      const found = (Array.isArray(messages) ? messages : []).find((m) => m.id === item.id);
+      if (!found) throw new Error("the message is gone");
+      const extra = parseMaybeJson(found.extra, {}) || {};
+      const fresh = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+      if (!fresh[key]) throw new Error("the record is gone");
+      const kulisy = { ...fresh, [key]: { ...fresh[key], s: 2 } };
+      await api(chatPath(chatId, `/messages/${encodeURIComponent(item.id)}/extra`), {
+        method: "PATCH",
+        body: JSON.stringify({ kulisy }),
+      });
+      patchCachedExtra(chatId, item.id, { ...extra, kulisy });
     });
-    patchCachedExtra(chatId, item.id, item.extra);
     scheduleBadges();
   } catch (error) {
     marinara.log.warn("Could not reveal the roll", error);
@@ -5165,7 +5357,7 @@ async function revealFate(item) {
 const DECK_TONES = ["cozy", "tense", "danger"];
 const DECK_DRAW = 3;
 const DECK_MAX = 150;
-// The starter set: a deck nobody has written yet starts with it (Leah 18.10); emptied, it stays empty. Fixed ids, so the
+// The starter set: a deck nobody has written yet starts with it (18.10); emptied, it stays empty. Fixed ids, so the
 // played marks find their card until the deck is first saved.
 const DECK_STARTER = {
   ru: {
@@ -5279,7 +5471,7 @@ const deck = {
   formUsed: false,
   bulk: false, // "Paste a list" is open
   undo: null, // { chatId, cards, pending } - what "Remove all cards" took; "Bring back" until the list closes
-  pending: null, // { chatId, cards: [{ id, t }], s, a, lang, at } — drawn (a: by the deck itself), waiting for a generation
+  pending: {}, // chatId -> { chatId, cards: [{ id, t }], s, a, lang, at } — drawn (a: by the deck itself), waiting for a generation
   auto: { f: "off", t: 0, skip: 0, n: 0 }, // the open chat's "draws by itself" (DECK_AUTO_KEY)
   marks: [], // [{ chatId, p, at }] — handed to a generation, waiting for its reply
   hands: {}, // chatId -> { m, cards, id, s, lang } — the last hand and its reply, until the user's next message
@@ -5323,14 +5515,15 @@ function deckHere() {
   return deck.chatId !== null && deck.chatId === state.chatId;
 }
 function deckArmedHere() {
-  return deck.pending && deck.pending.chatId === state.chatId ? deck.pending : null;
+  return (state.chatId && deck.pending[state.chatId]) || null;
 }
 function setDeckHint(text) {
   fel.deckHint.textContent = text;
   fel.deckHint.hidden = !text;
 }
 
-// Folder names, re-read at most once a minute: a deck follows its folder's name.
+// Folder names, re-read at most once a minute: a deck follows its folder's name. A failed read with no earlier name
+// throws: taken as "no folder", it would show the chat-only deck and take the game's secrets book off the chat.
 const folderNames = { at: 0, map: {} };
 async function folderName(folderId) {
   if (!folderId) return "";
@@ -5341,7 +5534,8 @@ async function folderName(folderId) {
       for (const f of Array.isArray(list) ? list : []) folderNames.map[f.id] = typeof f.name === "string" ? f.name.trim() : "";
       folderNames.at = Date.now();
     } catch (error) {
-      marinara.log.warn("Could not read the chat folders", error);
+      if (!(folderId in folderNames.map)) throw new Error(`Could not read the chat folders: ${error.message}`);
+      marinara.log.warn("Could not re-read the chat folders", error);
     }
   }
   return folderNames.map[folderId] || "";
@@ -5353,8 +5547,7 @@ async function readDeck(chatId) {
   const key = folder ? `deck:n:${folder.toLowerCase().replace(/\s+/g, " ")}` : `deck:c:${chatId}`;
   const stored = ((await marinara.storage.get()) || {})[key];
   const own = meta[DECK_KEY] && typeof meta[DECK_KEY] === "object" ? meta[DECK_KEY] : {};
-  // a 0.9.7 test build kept the cards in the chat itself: they are taken over until the deck has its own
-  const cards = stored && Array.isArray(stored.cards) ? stored.cards : Array.isArray(own.cards) ? own.cards : starterDeck();
+  const cards = stored && Array.isArray(stored.cards) ? stored.cards : starterDeck();
   return {
     key,
     folder,
@@ -5395,7 +5588,7 @@ function deckSave(mutate) {
 // Read when a chat opens and when the card opens: the deck may have been changed in another scene or on another device.
 function loadDeck() {
   const chatId = state.chatId;
-  if (!chatId) return;
+  if (!chatId) return Promise.resolve();
   deck.queue = deck.queue.then(async () => {
     const seq = deck.writes;
     try {
@@ -5413,10 +5606,13 @@ function loadDeck() {
       else delete truth.hands[chatId];
       renderTruth();
       if (truthHand) void checkTruthHand(chatId, false);
+      setLoadFailed("deck", false);
     } catch (error) {
       marinara.log.warn("Could not read the deck", error);
+      if (chatId === state.chatId) setLoadFailed("deck", true);
     }
   });
+  return deck.queue;
 }
 
 function drawDeck() {
@@ -5439,7 +5635,7 @@ function drawDeckNow() {
   }
   const picked = [];
   while (picked.length < DECK_DRAW && pool.length) picked.push(pool.splice(randomIndex(pool.length), 1)[0]);
-  deck.pending = {
+  deck.pending[state.chatId] = {
     chatId: state.chatId,
     cards: picked.map((c) => ({ id: c.id, t: c.t })),
     s: fate.surprise ? 1 : 0,
@@ -5488,56 +5684,70 @@ async function markDeckReplies(chatId) {
   const due = deck.marks.filter((m) => m.chatId === chatId);
   if (!due.length) return;
   deck.marks = deck.marks.filter((m) => m.chatId !== chatId);
+  const left = new Set(due);
   try {
-    const messages = await api(chatPath(chatId, "/messages?limit=12"));
-    const list = Array.isArray(messages) ? messages : [];
-    for (const mark of due) {
-      const replies = list
-        .filter((m) => m.role === "assistant" && msTime(m.createdAt) >= mark.at - 2000)
-        .sort((a, b) => msTime(a.createdAt) - msTime(b.createdAt));
-      if (!replies.length) continue;
-      const target = replies[0];
-      const extra = parseMaybeJson(target.extra, {}) || {};
-      const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
-      if (kulisy.deck) continue;
-      const pick = guessDeckCard(mark.p.cards, replies.map((m) => m.content || "").join("\n"));
-      const rec = { c: mark.p.cards.map((c) => c.t), p: pick };
-      if (mark.p.s) rec.s = 1;
-      if (mark.p.a) rec.a = 1;
-      const next = { ...kulisy, deck: rec };
-      await api(chatPath(chatId, `/messages/${encodeURIComponent(target.id)}/extra`), {
-        method: "PATCH",
-        body: JSON.stringify({ kulisy: next }),
-      });
-      patchCachedExtra(chatId, target.id, { ...extra, kulisy: next });
-      await setDeckHand(chatId, {
-        m: target.id,
-        cards: mark.p.cards,
-        id: pick >= 0 ? mark.p.cards[pick].id : "",
-        s: mark.p.s,
-        a: mark.p.a,
-        lang: mark.p.lang,
-      });
-      if (pick >= 0) {
-        const id = mark.p.cards[pick].id;
-        if (chatId === state.chatId && deck.chatId === chatId) {
-          const card = deck.data.cards.find((c) => c.id === id);
-          if (card) card.used = 1;
-          renderDeck();
-        }
-        await deckWrite(chatId, (data) => {
-          const card = data.cards.find((c) => c.id === id);
-          if (card) card.used = 1;
-        });
-      }
-    }
-    scheduleFateLog();
+    await retryOnce(() => extraQueue(() => markDeckReplyList(chatId, left)));
   } catch (error) {
     marinara.log.warn("Could not mark the drawn cards on the reply", error);
+    if (chatId === state.chatId) flashHint(ft("mark_failed"));
+  }
+  scheduleFateLog();
+}
+// No reply after the draw (stopped, or an empty answer): the same hand waits for the next one.
+async function markDeckReplyList(chatId, left) {
+  const messages = await api(chatPath(chatId, "/messages?limit=12"));
+  const list = Array.isArray(messages) ? messages : [];
+  for (const mark of [...left]) {
+    const replies = list
+      .filter((m) => m.role === "assistant" && msTime(m.createdAt) >= mark.at - 2000)
+      .sort((a, b) => msTime(a.createdAt) - msTime(b.createdAt));
+    if (!replies.length) {
+      left.delete(mark);
+      restoreDeck(mark.p);
+      continue;
+    }
+    const target = replies[0];
+    const extra = parseMaybeJson(target.extra, {}) || {};
+    const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+    if (kulisy.deck) {
+      left.delete(mark);
+      continue;
+    }
+    const pick = guessDeckCard(mark.p.cards, replies.map((m) => m.content || "").join("\n"));
+    const rec = { c: mark.p.cards.map((c) => c.t), p: pick };
+    if (mark.p.s) rec.s = 1;
+    if (mark.p.a) rec.a = 1;
+    const next = { ...kulisy, deck: rec };
+    await api(chatPath(chatId, `/messages/${encodeURIComponent(target.id)}/extra`), {
+      method: "PATCH",
+      body: JSON.stringify({ kulisy: next }),
+    });
+    left.delete(mark);
+    patchCachedExtra(chatId, target.id, { ...extra, kulisy: next });
+    await setDeckHand(chatId, {
+      m: target.id,
+      cards: mark.p.cards,
+      id: pick >= 0 ? mark.p.cards[pick].id : "",
+      s: mark.p.s,
+      a: mark.p.a,
+      lang: mark.p.lang,
+    });
+    if (pick >= 0) {
+      const id = mark.p.cards[pick].id;
+      if (chatId === state.chatId && deck.chatId === chatId) {
+        const card = deck.data.cards.find((c) => c.id === id);
+        if (card) card.used = 1;
+        renderDeck();
+      }
+      await deckWrite(chatId, (data) => {
+        const card = data.cards.find((c) => c.id === id);
+        if (card) card.used = 1;
+      });
+    }
   }
 }
 
-// A hand whose reply is gone (Leah 18.10: she deleted it to call another character) was never played: its card is
+// A hand whose reply is gone (18.10: the player deleted it to call another character) was never played: its card is
 // unmarked and the same hand waits for the next reply, as a roll nobody answered does. The hand is remembered (chat
 // metadata, kulisyDeckHand) until the user's next message; a reply deleted after that stays played.
 function sanitizeHand(raw) {
@@ -5565,17 +5775,23 @@ async function setDeckHand(chatId, hand) {
     marinara.log.warn("Could not save the last hand", error);
   }
 }
-// newTurn: the user writes a new message — a hand whose reply is still there is done with.
-async function checkDeckHand(chatId, newTurn) {
-  const hand = deck.hands[chatId];
-  if (!hand) return;
-  let list;
+// The chat's newest messages, to see whether a hand's or truth roll's reply is still there; null when they can't be read
+// (the hand stays as it is).
+async function handList(chatId) {
   try {
     const messages = await api(chatPath(chatId, "/messages?limit=40"));
-    list = Array.isArray(messages) ? messages : null;
+    return Array.isArray(messages) ? messages : null;
   } catch (error) {
     marinara.log.warn("Could not check the reply of the last hand", error);
+    return null;
   }
+}
+// newTurn: the user writes a new message — a hand whose reply is still there is done with. given: the messages already
+// read before a generation.
+async function checkDeckHand(chatId, newTurn, given = null) {
+  const hand = deck.hands[chatId];
+  if (!hand) return;
+  const list = given || (await handList(chatId));
   if (!list || deck.hands[chatId] !== hand) return;
   if (list.some((m) => m.id === hand.m)) {
     if (newTurn) await setDeckHand(chatId, null);
@@ -5592,24 +5808,18 @@ async function checkDeckHand(chatId, newTurn) {
       if (card) card.used = 0;
     });
   }
-  if (!deck.pending) deck.pending = { chatId, cards: hand.cards, s: hand.s, a: hand.a, lang: hand.lang, at: Date.now() };
+  if (!deck.pending[chatId]) deck.pending[chatId] = { chatId, cards: hand.cards, s: hand.s, a: hand.a, lang: hand.lang, at: Date.now() };
   renderDeck();
   scheduleFateLog();
 }
-// Requests that can end a hand: a generation, the user's message, a deleted message. For a generation the check comes
-// first (the hand may go into it); the others are checked after they are done.
+// Requests that can end a hand: a generation (checked before it goes, beforeGenerate: the hand may go into it), the user's
+// message, a deleted message (checked after they are done).
 function deckHandRequest(input, init) {
   if (!init) return null;
   const method = String(init.method || "GET").toUpperCase();
   if (method !== "DELETE" && (method !== "POST" || typeof init.body !== "string")) return null;
   const path = requestPath(input);
   const hit = path.match(/^\/api\/chats\/([^/]+)\/messages(?:\/([^/]+))?$/);
-  if (path === "/api/generate" && method === "POST") {
-    const body = JSON.parse(init.body);
-    if (!hasHand(body.chatId) || body.regenerateMessageId || body.continueMessageId || body.impersonate) return null;
-    const newTurn = typeof body.userMessage === "string" && body.userMessage.trim() !== "";
-    return { before: true, chatId: body.chatId, newTurn };
-  }
   if (!hit || !hasHand(decodeURIComponent(hit[1]))) return null;
   const chatId = decodeURIComponent(hit[1]);
   if (method === "DELETE" && hit[2]) return { chatId, newTurn: false };
@@ -5621,7 +5831,7 @@ function deckHandRequest(input, init) {
   return null;
 }
 
-// The deck draws by itself (Leah 18.10): a secret hand of the scene's tone every few of the user's messages — a range per
+// The deck draws by itself (18.10): a secret hand of the scene's tone every few of the user's messages — a range per
 // frequency, a new random gap after each event. A turn is the user's message, not a character's reply (several characters
 // may answer one message). Counted from the server's own list: messages newer than the last event (t, the server's time of
 // the newest message then; skip — the user's message that came with that very request), the whisper's hidden half not
@@ -5668,44 +5878,39 @@ function setDeckAuto(f) {
       if (chatId === state.chatId) setDeckHint(ft("deck_save_error"));
     });
 }
-// A new generation (not a regenerate, continue, impersonate) — the deck may draw by itself before it goes.
-function deckAutoRequest(input, init) {
-  if (!init || typeof init.body !== "string" || String(init.method || "GET").toUpperCase() !== "POST") return null;
-  if (requestPath(input) !== "/api/generate") return null;
-  const body = JSON.parse(init.body);
-  if (typeof body.chatId !== "string" || body.regenerateMessageId || body.continueMessageId || body.impersonate) return null;
-  return { chatId: body.chatId, mine: typeof body.userMessage === "string" && body.userMessage.trim() !== "" };
-}
-// one of a whisper's two messages that is not the turn: "what everyone sees" (kind "all"), or a whisper from before
-// 0.9.21 (its unmarked "everyone" line was the turn)
+// one of a whisper's two messages that is not the turn: "what everyone sees" (kind "all")
 function whisperHalf(m) {
   const extra = parseMaybeJson(m.extra, {}) || {};
   const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : null;
-  return !!kulisy && (kulisy.kind === "all" || (kulisy.kind === "whisper" && !kulisy.turn));
+  return !!kulisy && kulisy.kind === "all";
 }
-async function deckAutoCheck(req) {
+// A new generation (not a regenerate, continue, impersonate) — the deck may draw by itself before it goes. mine: the
+// generation brings the user's new message; chat and list (the last DECK_AUTO_SCAN messages) read by beforeGenerate.
+// list: the chat's last DECK_AUTO_SCAN messages, or null when the caller didn't read them.
+async function deckAutoCheck(chatId, mine, chat, list) {
   try {
-    const chat = await api(chatPath(req.chatId));
     const auto = sanitizeAuto((parseMaybeJson(chat.metadata, {}) || {})[DECK_AUTO_KEY]);
     if (auto.f === "off") return;
-    const messages = await api(chatPath(req.chatId, `/messages?limit=${DECK_AUTO_SCAN}`));
-    const list = Array.isArray(messages) ? messages : [];
-    const p = deck.pending;
+    if (!list) {
+      const messages = await api(chatPath(chatId, `/messages?limit=${DECK_AUTO_SCAN}`));
+      list = Array.isArray(messages) ? messages : [];
+    }
+    const p = deck.pending[chatId];
     if (p) {
-      if (p.chatId === req.chatId && !p.a) await saveDeckAuto(req.chatId, autoFrom(auto.f, list, req.mine));
+      if (!p.a) await saveDeckAuto(chatId, autoFrom(auto.f, list, mine));
       return;
     }
-    let turns = req.mine ? 1 : 0;
+    let turns = mine ? 1 : 0;
     for (const m of list) if (m.role === "user" && msTime(m.createdAt) > auto.t && !whisperHalf(m)) turns += 1;
     if (turns - auto.skip < auto.n) return;
-    const { data } = await readDeck(req.chatId);
+    const { data } = await readDeck(chatId);
     const pool = data.cards.filter((c) => !c.used && (data.tone === "any" || c.tone === data.tone));
     if (!pool.length) return; // nothing of this size left: it waits for the next turn
     const picked = [];
     while (picked.length < DECK_DRAW && pool.length) picked.push(pool.splice(randomIndex(pool.length), 1)[0]);
-    if (deck.pending) return;
-    deck.pending = { chatId: req.chatId, cards: picked.map((c) => ({ id: c.id, t: c.t })), s: 1, a: 1, lang, at: Date.now() };
-    await saveDeckAuto(req.chatId, autoFrom(auto.f, list, req.mine));
+    if (deck.pending[chatId]) return;
+    deck.pending[chatId] = { chatId, cards: picked.map((c) => ({ id: c.id, t: c.t })), s: 1, a: 1, lang, at: Date.now() };
+    await saveDeckAuto(chatId, autoFrom(auto.f, list, mine));
   } catch (error) {
     marinara.log.warn("Could not let the deck draw by itself", error);
   }
@@ -5715,19 +5920,17 @@ async function deckAutoCheck(req) {
 // guide itself; not continue / impersonate).
 function deckGenerate(init, p) {
   const body = JSON.parse(init.body);
-  if (body.chatId !== p.chatId || body.regenerateMessageId || body.continueMessageId || body.impersonate) return null;
+  if (body.chatId !== p.chatId || !newReply(generateKind(body))) return null;
   const guide = deckGuide(p);
-  const own = typeof body.generationGuide === "string" && body.generationGuide.trim() ? body.generationGuide : "";
-  body.generationGuide = own ? `${own}\n\n${guide}` : guide;
-  if (!body.generationGuideSource) body.generationGuideSource = "guide";
-  deck.pending = null;
+  appendGuide(body, guide);
+  if (deck.pending[p.chatId] === p) delete deck.pending[p.chatId];
   deck.marks.push({ chatId: p.chatId, p, at: Date.now() });
   renderDeck();
   return { ...init, body: JSON.stringify(body) };
 }
 function restoreDeck(p) {
   deck.marks = deck.marks.filter((m) => m.p !== p);
-  if (!deck.pending) deck.pending = p;
+  if (!deck.pending[p.chatId]) deck.pending[p.chatId] = p;
   renderDeck();
 }
 function watchDeck(request, p, t) {
@@ -5738,7 +5941,12 @@ function watchDeck(request, p, t) {
     };
     request.then(
       (response) => {
-        if (!response.ok) restore();
+        if (!response.ok) return restore();
+        // The reply is looked for by its server time: start from the server's clock, not this device's (a tablet's
+        // clock ahead of the server's would miss the reply and hand the cards out again). A faked answer has no Date.
+        const served = Date.parse(response.headers.get("date") || "");
+        if (!Number.isFinite(served)) return;
+        for (const mark of [...deck.marks, ...truth.marks]) if ((p && mark.p === p) || (t && mark.p === t)) mark.at = served;
       },
       restore,
     );
@@ -5747,21 +5955,21 @@ function watchDeck(request, p, t) {
 }
 
 // ---- truth or lie (0.9.12, Fate p. 6): a secret roll for the next reply ----
-// Leah 18.10: the player neither picks nor sees the odds — the point is not knowing what the AI slips in. A tap rolls the
+// 18.10: the player neither picks nor sees the odds — the point is not knowing what the AI slips in. A tap rolls the
 // truth or a lie (even odds; a half-truth was dropped — DeepSeek played it as a plain lie) for the next reply in this chat, whoever gives it (in manual order she calls
 // the character herself; a one-character chat answers by itself). It reaches the model inside Marinara's guide, as the
 // deck's cards do; the reply keeps it (extra.kulisy.truth { o, who, s }), shown in the log only and secret until a tap
-// (s: 2). A deleted reply arms a fresh roll for the next one (0.9.14, Leah 18.10; the last reply is kept in TRUTH_HAND_KEY
+// (s: 2). A deleted reply arms a fresh roll for the next one (0.9.14, 18.10; the last reply is kept in TRUTH_HAND_KEY
 // until the user's next message, as the deck's hand); a failed generation gives the same roll back; a regenerate replays
 // the same guide, and SWIPE_CARRY moves the record to the new swipe.
 const TRUTH_OUTCOMES = ["truth", "lie"];
 const truth = {
-  pending: null, // { chatId, o, lang, at } — rolled, waiting for a generation
+  pending: {}, // chatId -> { chatId, o, lang, at } — rolled, waiting for a generation
   marks: [], // [{ chatId, p, at }] — handed to a generation, waiting for its reply
   hands: {}, // chatId -> { m, o, lang } — the last roll and its reply, until the user's next message
 };
 function truthArmedHere() {
-  return truth.pending && truth.pending.chatId === state.chatId ? truth.pending : null;
+  return (state.chatId && truth.pending[state.chatId]) || null;
 }
 function setTruthHint(text) {
   fel.truthHint.textContent = text;
@@ -5772,7 +5980,7 @@ function renderTruth() {
   fel.truthRoll.replaceChildren(
     fateChip(`⚖️ ${ft("move_truth")}`, asked, () => {
       if (!asked) return rollTruth();
-      truth.pending = null;
+      delete truth.pending[state.chatId];
       setTruthHint("");
       renderTruth();
     }),
@@ -5783,25 +5991,23 @@ function renderTruth() {
 function rollTruth() {
   if (!state.chatId) return;
   if (truthArmedHere()) return setTruthHint(ft("truth_already"));
-  truth.pending = { chatId: state.chatId, o: TRUTH_OUTCOMES[randomIndex(TRUTH_OUTCOMES.length)], lang, at: Date.now() };
+  truth.pending[state.chatId] = { chatId: state.chatId, o: TRUTH_OUTCOMES[randomIndex(TRUTH_OUTCOMES.length)], lang, at: Date.now() };
   setTruthHint("");
   renderTruth();
 }
 function truthGenerate(init, p) {
   const body = JSON.parse(init.body);
-  if (body.chatId !== p.chatId || body.regenerateMessageId || body.continueMessageId || body.impersonate) return null;
+  if (body.chatId !== p.chatId || !newReply(generateKind(body))) return null;
   const guide = ft(`truth_guide_${p.o}`, {}, p.lang);
-  const own = typeof body.generationGuide === "string" && body.generationGuide.trim() ? body.generationGuide : "";
-  body.generationGuide = own ? `${own}\n\n${guide}` : guide;
-  if (!body.generationGuideSource) body.generationGuideSource = "guide";
-  truth.pending = null;
+  appendGuide(body, guide);
+  if (truth.pending[p.chatId] === p) delete truth.pending[p.chatId];
   truth.marks.push({ chatId: p.chatId, p, at: Date.now() });
   renderTruth();
   return { ...init, body: JSON.stringify(body) };
 }
 function restoreTruth(p) {
   truth.marks = truth.marks.filter((m) => m.p !== p);
-  if (!truth.pending) truth.pending = p;
+  if (!truth.pending[p.chatId]) truth.pending[p.chatId] = p;
   renderTruth();
 }
 // The roll goes on the first reply after it.
@@ -5809,29 +6015,39 @@ async function markTruthReplies(chatId) {
   const due = truth.marks.filter((m) => m.chatId === chatId);
   if (!due.length) return;
   truth.marks = truth.marks.filter((m) => m.chatId !== chatId);
+  const left = new Set(due);
   try {
-    const messages = await api(chatPath(chatId, "/messages?limit=12"));
-    const list = Array.isArray(messages) ? messages : [];
-    for (const mark of due) {
-      const target = list
-        .filter((m) => m.role === "assistant" && msTime(m.createdAt) >= mark.at - 2000)
-        .sort((a, b) => msTime(a.createdAt) - msTime(b.createdAt))[0];
-      if (!target) continue;
-      const extra = parseMaybeJson(target.extra, {}) || {};
-      const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
-      if (kulisy.truth) continue;
-      const next = { ...kulisy, truth: { o: mark.p.o, who: target.characterId || "", s: 1 } };
-      await api(chatPath(chatId, `/messages/${encodeURIComponent(target.id)}/extra`), {
-        method: "PATCH",
-        body: JSON.stringify({ kulisy: next }),
-      });
-      patchCachedExtra(chatId, target.id, { ...extra, kulisy: next });
-      await setTruthHand(chatId, { m: target.id, o: mark.p.o, lang: mark.p.lang });
-    }
-    scheduleFateLog();
+    await retryOnce(() => extraQueue(async () => {
+      const messages = await api(chatPath(chatId, "/messages?limit=12"));
+      const list = Array.isArray(messages) ? messages : [];
+      for (const mark of [...left]) {
+        const target = list
+          .filter((m) => m.role === "assistant" && msTime(m.createdAt) >= mark.at - 2000)
+          .sort((a, b) => msTime(a.createdAt) - msTime(b.createdAt))[0];
+        if (!target) {
+          left.delete(mark);
+          restoreTruth(mark.p); // no reply: the same roll waits for the next one
+          continue;
+        }
+        const extra = parseMaybeJson(target.extra, {}) || {};
+        const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+        if (!kulisy.truth) {
+          const next = { ...kulisy, truth: { o: mark.p.o, who: target.characterId || "", s: 1 } };
+          await api(chatPath(chatId, `/messages/${encodeURIComponent(target.id)}/extra`), {
+            method: "PATCH",
+            body: JSON.stringify({ kulisy: next }),
+          });
+          patchCachedExtra(chatId, target.id, { ...extra, kulisy: next });
+          await setTruthHand(chatId, { m: target.id, o: mark.p.o, lang: mark.p.lang });
+        }
+        left.delete(mark);
+      }
+    }));
   } catch (error) {
     marinara.log.warn("Could not mark the truth roll on the reply", error);
+    if (chatId === state.chatId) flashHint(ft("mark_failed"));
   }
+  scheduleFateLog();
 }
 function sanitizeTruthHand(raw) {
   if (!raw || typeof raw !== "object" || typeof raw.m !== "string" || !raw.m || !TRUTH_OUTCOMES.includes(raw.o)) return null;
@@ -5847,32 +6063,28 @@ async function setTruthHand(chatId, hand) {
   }
 }
 // newTurn: the user writes a new message — a roll whose reply is still there is done with.
-async function checkTruthHand(chatId, newTurn) {
+async function checkTruthHand(chatId, newTurn, given = null) {
   const hand = truth.hands[chatId];
   if (!hand) return;
-  let list;
-  try {
-    const messages = await api(chatPath(chatId, "/messages?limit=40"));
-    list = Array.isArray(messages) ? messages : null;
-  } catch (error) {
-    marinara.log.warn("Could not check the reply of the last truth roll", error);
-  }
+  const list = given || (await handList(chatId));
   if (!list || truth.hands[chatId] !== hand) return;
   if (list.some((m) => m.id === hand.m)) {
     if (newTurn) await setTruthHand(chatId, null);
     return;
   }
   await setTruthHand(chatId, null);
-  if (!truth.pending) truth.pending = { chatId, o: TRUTH_OUTCOMES[randomIndex(TRUTH_OUTCOMES.length)], lang: hand.lang, at: Date.now() };
+  if (!truth.pending[chatId]) truth.pending[chatId] = { chatId, o: TRUTH_OUTCOMES[randomIndex(TRUTH_OUTCOMES.length)], lang: hand.lang, at: Date.now() };
   renderTruth();
   scheduleFateLog();
 }
 function hasHand(chatId) {
   return !!(deck.hands[chatId] || truth.hands[chatId]);
 }
-async function checkHands(chatId, newTurn) {
-  await checkDeckHand(chatId, newTurn);
-  await checkTruthHand(chatId, newTurn);
+async function checkHands(chatId, newTurn, given = null) {
+  const list = given || (await handList(chatId));
+  if (!list) return;
+  await checkDeckHand(chatId, newTurn, list);
+  await checkTruthHand(chatId, newTurn, list);
 }
 function truthLogRow(item) {
   const f = item.f;
@@ -6043,16 +6255,11 @@ function loadSecrets() {
     const seq = secrets.writes;
     try {
       const { chat, folder, all, data } = await readSecrets(chatId);
+      const recent = await api(chatPath(chatId, "/messages?limit=100")); // has the chat begun (the form's lengths)
       let gone = null;
       if (data.book) {
         try {
-          const book = await api(`/api/lorebooks/${encodeURIComponent(data.book)}`);
-          if (Number(book && book.tokenBudget) !== SECRET_BOOK_BUDGET) {
-            await api(`/api/lorebooks/${encodeURIComponent(data.book)}`, {
-              method: "PATCH",
-              body: JSON.stringify({ tokenBudget: SECRET_BOOK_BUDGET }),
-            });
-          }
+          await api(`/api/lorebooks/${encodeURIComponent(data.book)}`); // a 404 here: the book was deleted
           const entries = await api(`/api/lorebooks/${encodeURIComponent(data.book)}/entries`);
           const ids = new Set((Array.isArray(entries) ? entries : []).map((e) => e.id));
           gone = data.items.filter((it) => !ids.has(it.id)).map((it) => it.id);
@@ -6066,7 +6273,9 @@ function loadSecrets() {
       secrets.chatId = chatId;
       secrets.folder = folder;
       secrets.data = data;
+      setSecretStart(chatId, recent);
       renderSecrets();
+      setLoadFailed("secrets", false);
       if (gone === "book" || (gone && gone.length)) {
         void secretsWrite(chatId, (d) => {
           if (gone === "book") {
@@ -6079,6 +6288,7 @@ function loadSecrets() {
       }
     } catch (error) {
       marinara.log.warn("Could not read the secrets", error);
+      if (chatId === state.chatId) setLoadFailed("secrets", true);
     }
   });
   return secrets.queue;
@@ -6167,6 +6377,7 @@ async function secretPrompt(chatId, chat, here, who, len, kind, size, about, cod
   add(say("sp_summary"), meta.summary, 4000);
   const list = await api(chatPath(chatId, `/messages?limit=${SECRET_CONTEXT * 2}`));
   const lines = [];
+  await loadOtherNames((Array.isArray(list) ? list : []).map((m) => m.characterId));
   for (const m of Array.isArray(list) ? list : []) {
     const extra = parseMaybeJson(m.extra, {}) || {};
     if (extra.hiddenFromAI === true) continue;
@@ -6599,7 +6810,7 @@ function renderDeck() {
   fel.deckDraw.replaceChildren(
     fateChip(`🃏 ${ft("move_event")}`, shown, () => {
       if (!shown) return drawDeck();
-      deck.pending = null;
+      delete deck.pending[drawn.chatId];
       setDeckHint("");
       renderDeck();
     }),
@@ -6625,7 +6836,7 @@ function renderDeck() {
     : deck.folder
       ? ft("deck_where_folder_short", { name: deck.folder })
       : ft("deck_where_chat_short");
-  const count = data.cards.length ? ft("deck_count", { left, all: data.cards.length }) : ft("deck_none");
+  const count = !deckHere() ? "" : data.cards.length ? ft("deck_count", { left, all: data.cards.length }) : ft("deck_none");
   fel.deckCount.textContent = where ? `${count} · ${where}` : count;
   renderDeckList(data);
   paintDie();
@@ -6642,7 +6853,7 @@ function renderDeckList(data) {
     empty.textContent = ft("deck_list_empty");
     nodes.push(empty);
   }
-  // 0.9.22 (Leah 19.10): the cards hide in three folded lists, one per size; an open card keeps its list open
+  // 0.9.22 (19.10): the cards hide in three folded lists, one per size; an open card keeps its list open
   const toneOf = (card) => (DECK_TONES.includes(card.tone) ? card.tone : "cozy");
   const openCard = deck.openCard && data.cards.find((c) => c.id === deck.openCard);
   if (openCard) deck.groups.add(toneOf(openCard));
@@ -6735,7 +6946,7 @@ function renderDeckTools(data) {
   fel.deckMoreBox.hidden = !deck.more;
 }
 
-// "+ New card" at the end of an open size list; a tap turns it into a field with "Add" and "Cancel" (0.9.24, Leah 20.10:
+// "+ New card" at the end of an open size list; a tap turns it into a field with "Add" and "Cancel" (0.9.24, 20.10:
 // the card's size is its list's, so no size chips). The field is one node, kept across redraws.
 const deckAddForm = document.createElement("div");
 deckAddForm.className = "kulisy-deck-add";
@@ -6856,7 +7067,7 @@ function deckForm(card, draft) {
     const p = deckArmedHere();
     if (p) {
       p.cards = p.cards.filter((c) => c.id !== card.id);
-      if (!p.cards.length) deck.pending = null;
+      if (!p.cards.length) delete deck.pending[p.chatId];
     }
     deckSave((d) => {
       d.cards = d.cards.filter((x) => x.id !== card.id);
@@ -6885,7 +7096,7 @@ function addDeckCard() {
   });
 }
 
-// "Paste a list" (Leah 18.10: players write cards ahead or have an AI write a batch). One card per line; a heading line
+// "Paste a list" (18.10: players write cards ahead or have an AI write a batch). One card per line; a heading line
 // with a size's name ("Minor:", "## Twist", "Встряска") sets the size of the lines under it, lines before any heading are
 // minor; other lines ending in a colon are skipped. List marks, numbers, bold and quotes around a line are dropped; a card already in the deck (same words) is skipped.
 const DECK_HEAD_STEMS = {
@@ -6982,12 +7193,12 @@ function saveFateOption(key, value) {
 }
 
 fel.deckCancel.addEventListener("click", () => {
-  deck.pending = null;
+  delete deck.pending[state.chatId];
   setDeckHint("");
   renderDeck();
 });
 fel.truthCancel.addEventListener("click", () => {
-  truth.pending = null;
+  delete truth.pending[state.chatId];
   setTruthHint("");
   renderTruth();
 });
@@ -7015,19 +7226,19 @@ fel.deckClearAll.addEventListener("click", () => {
   deck.openCard = null;
   if (!deckHere()) return;
   deck.undo = { chatId: deck.chatId, cards: deck.data.cards.map((c) => ({ ...c })), pending: deckArmedHere() };
-  if (deckArmedHere()) deck.pending = null;
+  if (deckArmedHere()) delete deck.pending[deck.chatId];
   showBulkResult("");
   deckSave((d) => {
     d.cards = [];
   });
 });
-// "Bring back" (Leah 18.10: in case "Remove all" was tapped by accident): the removed cards return in front of any added
+// "Bring back" (18.10: in case "Remove all" was tapped by accident): the removed cards return in front of any added
 // since, with their "played" marks; a hand that was waiting for a reply waits again.
 fel.deckUndoBtn.addEventListener("click", () => {
   const undo = deck.undo;
   deck.undo = null;
   if (!undo || undo.chatId !== deck.chatId || !deckHere()) return renderDeck();
-  if (undo.pending && !deck.pending) deck.pending = undo.pending;
+  if (undo.pending && !deck.pending[undo.chatId]) deck.pending[undo.chatId] = undo.pending;
   deckSave((d) => {
     const have = new Set(d.cards.map((c) => c.id));
     d.cards = [...undo.cards.filter((c) => !have.has(c.id)).map((c) => ({ ...c })), ...d.cards].slice(0, DECK_MAX);
@@ -7093,22 +7304,26 @@ async function markFateMessage(p, submissionId) {
   for (const wait of [400, 1200, 3000, 8000]) {
     await new Promise((resolve) => marinara.setTimeout(resolve, wait));
     try {
-      const messages = await api(chatPath(p.chatId, "/messages?limit=12"));
-      const found = (Array.isArray(messages) ? messages : []).find((m) => {
-        if (m.role !== "user") return false;
-        const extra = parseMaybeJson(m.extra, {}) || {};
-        return submissionId ? extra.submissionId === submissionId : msTime(m.createdAt) >= p.at - 2000;
+      const done = await extraQueue(async () => {
+        const messages = await api(chatPath(p.chatId, "/messages?limit=12"));
+        const found = (Array.isArray(messages) ? messages : []).find((m) => {
+          if (m.role !== "user") return false;
+          const extra = parseMaybeJson(m.extra, {}) || {};
+          return submissionId ? extra.submissionId === submissionId : msTime(m.createdAt) >= p.at - 2000;
+        });
+        if (!found) return false;
+        const extra = parseMaybeJson(found.extra, {}) || {};
+        const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
+        if (kulisy.fate) return true;
+        const next = { ...kulisy, fate: fateRecord(p) };
+        await api(chatPath(p.chatId, `/messages/${encodeURIComponent(found.id)}/extra`), {
+          method: "PATCH",
+          body: JSON.stringify({ kulisy: next }),
+        });
+        patchCachedExtra(p.chatId, found.id, { ...extra, kulisy: next });
+        return true;
       });
-      if (!found) continue;
-      const extra = parseMaybeJson(found.extra, {}) || {};
-      const kulisy = extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy : {};
-      if (kulisy.fate) return;
-      const next = { ...kulisy, fate: fateRecord(p) };
-      await api(chatPath(p.chatId, `/messages/${encodeURIComponent(found.id)}/extra`), {
-        method: "PATCH",
-        body: JSON.stringify({ kulisy: next }),
-      });
-      patchCachedExtra(p.chatId, found.id, { ...extra, kulisy: next });
+      if (!done) continue;
       scheduleBadges();
       scheduleFateLog();
       return;
@@ -7116,24 +7331,22 @@ async function markFateMessage(p, submissionId) {
       marinara.log.warn("Could not mark the roll on the message", error);
     }
   }
+  if (p.chatId === state.chatId) flashHint(ft("mark_failed"));
 }
 
 function restorePending(p) {
-  if (!fate.pending) fate.pending = p;
+  if (!fate.pending[p.chatId] && !p.cancelled) fate.pending[p.chatId] = p;
   paintDie();
 }
 
 function fateGenerate(input, init, p) {
   const body = JSON.parse(init.body);
-  // a regenerate gets the guide back from Marinara itself; continue / impersonate are not the attempt's reply
-  if (body.chatId !== p.chatId || body.regenerateMessageId || body.continueMessageId || body.impersonate) return null;
+  if (body.chatId !== p.chatId || !newReply(generateKind(body))) return null;
   const guide = fateGuide(p);
-  const own = typeof body.generationGuide === "string" && body.generationGuide.trim() ? body.generationGuide : "";
-  body.generationGuide = own ? `${own}\n\n${guide}` : guide;
-  if (!body.generationGuideSource) body.generationGuideSource = "guide";
-  fate.pending = null;
+  appendGuide(body, guide);
+  if (fate.pending[p.chatId] === p) delete fate.pending[p.chatId];
   paintDie();
-  const withMessage = !p.msgDone && typeof body.userMessage === "string" && body.userMessage.trim() !== "";
+  const withMessage = !p.msgDone && generateKind(body) === "turn";
   const request = sendOut(input, { ...init, body: JSON.stringify(body) });
   // Marinara puts the text back into the box after a failed send — the same roll waits for the retry
   request.then(
@@ -7155,7 +7368,17 @@ function fateMessage(input, init, p) {
   if (extra.kulisy) return null; // the panel's own whisper
   body.extra = { ...extra, kulisy: { fate: fateRecord(p) } };
   p.msgDone = true;
-  return sendOut(input, { ...init, body: JSON.stringify(body) });
+  const request = sendOut(input, { ...init, body: JSON.stringify(body) });
+  // the message's id lets "Cancel" take the roll off it again (cancelRoll)
+  request
+    .then((response) => (response.ok ? response.clone().json() : null))
+    .then((message) => {
+      if (!message || typeof message.id !== "string") return;
+      p.msgId = message.id;
+      if (p.cancelled) void unmarkFateMessage(p);
+    })
+    .catch((error) => marinara.log.warn("Could not read the message the roll went on", error));
+  return request;
 }
 
 // ---- the whisper on its way (0.9.21): the user's next message in the chat becomes the whisper ----
@@ -7171,8 +7394,7 @@ function whisperRequest(input, init) {
   const path = requestPath(input);
   const body = JSON.parse(init.body);
   if (path === "/api/generate") {
-    if (body.chatId !== plan.chatId || body.regenerateMessageId || body.continueMessageId || body.impersonate) return null;
-    if (body.pendingSpatialTransition || typeof body.userMessage !== "string" || !body.userMessage.trim()) return null;
+    if (body.chatId !== plan.chatId || generateKind(body) !== "turn" || body.pendingSpatialTransition) return null;
     return { plan, body, generate: true };
   }
   if (path !== `/api/chats/${plan.chatId}/messages` || body.role !== "user") return null;
@@ -7184,7 +7406,7 @@ function whisperRequest(input, init) {
 function whisperHiding() {
   const heard = new Set(whisperHearers());
   const away = awayIds();
-  const kulisy = { kind: "whisper", turn: 1 }; // turn: the deck's "draws by itself" counts it (whisperHalf)
+  const kulisy = { kind: "whisper" };
   if (away.length) kulisy.away = away;
   return { hiddenFromAICharacterIds: state.chat.characterIds.filter((id) => !heard.has(id)), kulisy };
 }
@@ -7276,62 +7498,94 @@ function sendOut(input, init) {
   return w.generate ? whisperGenerate(input, init, w) : whisperMessage(input, init, w);
 }
 
-// A roll on the user's last message that nobody has answered (the reply was deleted and someone else was called, Leah
-// 18.10): the next reply gets the outcome too. Not for a new message of the user, a regenerate (Marinara replays its own
+// A roll on the user's last message that nobody has answered (the reply was deleted and someone else was called,
+// 18.10): the next reply gets the outcome too. Not for a new message of the user, an autonomous one, a regenerate (Marinara replays its own
 // guide), continue / impersonate, or a request that already carries a roll (a character's attempt).
 const FATE_ANY_ROLL = ["броском кубика", "by a die roll"];
 function wantsCarry(body) {
-  if (!body || typeof body.chatId !== "string" || body.regenerateMessageId || body.continueMessageId || body.impersonate) return false;
-  if (typeof body.userMessage === "string" && body.userMessage.trim()) return false;
+  if (generateKind(body) !== "reply") return false;
   const own = typeof body.generationGuide === "string" ? body.generationGuide : "";
   return !FATE_ANY_ROLL.some((mark) => own.includes(mark)) && !guideFromOwn(own, ["fate:guide", "fate:guide_char"]);
 }
-async function fateCarryGenerate(input, init, body) {
-  try {
-    const messages = await api(chatPath(body.chatId, "/messages?limit=1"));
-    const last = Array.isArray(messages) ? messages[messages.length - 1] : null;
-    const extra = last && last.role === "user" ? parseMaybeJson(last.extra, {}) || {} : null;
-    const f = extra && extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy.fate : null;
-    if (f && !f.who && FATE_EDGES[f.d] && FATE_OUTCOMES.includes(f.o)) {
-      const guide = fateGuide({ o: f.o, lang });
-      const own = typeof body.generationGuide === "string" && body.generationGuide.trim() ? body.generationGuide : "";
-      body.generationGuide = own ? `${own}
-
-${guide}` : guide;
-      if (!body.generationGuideSource) body.generationGuideSource = "guide";
-      init = { ...init, body: JSON.stringify(body) };
-    }
-  } catch (error) {
-    marinara.log.warn("Could not check the last message for a roll", error);
+// last: the chat's last message as read by beforeGenerate (none when that read failed or was too slow: no carry then).
+function fateCarryGenerate(input, init, body, last) {
+  const extra = last && last.role === "user" && !cancelledRollMessages.has(last.id) ? parseMaybeJson(last.extra, {}) || {} : null;
+  const f = extra && extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy.fate : null;
+  if (f && !f.who && FATE_EDGES[f.d] && FATE_OUTCOMES.includes(f.o)) {
+    appendGuide(body, fateGuide({ o: f.o, lang }));
+    init = { ...init, body: JSON.stringify(body) };
   }
   return originalFetch.call(window, input, init);
 }
 
+// Before a generation leaves: one read of the chat and its last messages, shared by every check that needs them —
+// newcomers, a hand or truth roll whose reply is gone (it comes back first), the deck's own draw (only if nothing waits),
+// a roll nobody answered (offstageFetch), and hiding from those away. The sweep keeps its own read inside its queue turn
+// (other writers of message records), so it runs only when this read shows something to hide. Marinara's send waits for
+// all this at most PRE_GENERATE_WAIT ms; checks still running then finish in the background (a late hand or draw goes
+// to the next reply). Resolves to the chat's last message, or null when the read failed.
+const PRE_GENERATE_WAIT = 6000;
+async function beforeGenerate(body) {
+  const chatId = body.chatId;
+  const kind = generateKind(body);
+  const reply = newReply(kind);
+  let chat;
+  let list = [];
+  let long = true;
+  try {
+    const away = awayIds().length > 0;
+    // The long list only when something reads it (hiding, a hand, the deck's own draw); otherwise the last message
+    // (the roll carry). The deck's draw setting is the one last read; deckAutoCheck reads the long list itself if it
+    // was switched on since.
+    long = away || hasHand(chatId) || deck.chatId !== chatId || deck.auto.f !== "off";
+    const [read, messages] = await Promise.all([
+      api(chatPath(chatId)),
+      reply || away ? api(chatPath(chatId, `/messages?limit=${long ? DECK_AUTO_SCAN : 1}`)) : null,
+    ]);
+    chat = read;
+    if (Array.isArray(messages)) list = messages;
+  } catch (error) {
+    marinara.log.warn("Could not read the chat before the generation: its checks are skipped", error);
+    return null;
+  }
+  const hide = sweepBeforeGenerate(chatId, list).catch((error) =>
+    marinara.log.warn("Could not hide messages from absent characters", error),
+  );
+  const checks = (async () => {
+    await checkNewcomers(chatId, chat);
+    if (!reply) return;
+    if (hasHand(chatId)) await checkHands(chatId, kind === "turn", list);
+    await deckAutoCheck(chatId, kind === "turn", chat, long ? list : null);
+  })().catch((error) => marinara.log.warn("Could not check the chat before the generation", error));
+  await Promise.all([hide, checks]);
+  return list.length ? list[list.length - 1] : null;
+}
+function sweepBeforeGenerate(chatId, list) {
+  if (!state.chat || state.chatId !== chatId) return Promise.resolve();
+  const away = state.chat.away;
+  if (!list.slice(-SWEEP_SCAN).some((m) => awayToHide(m, away).length)) return Promise.resolve();
+  return sweepAway(chatId);
+}
+function waitAtMost(ms, promise, what) {
+  let timer = null;
+  const late = new Promise((resolve) => {
+    timer = marinara.setTimeout(() => {
+      marinara.log.warn(`${what} took over ${ms} ms: Marinara's request goes without waiting`);
+      resolve(null);
+    }, ms);
+  });
+  return Promise.race([promise, late]).finally(() => marinara.clearTimeout(timer));
+}
+
 function routeFetch(input, init) {
   let hand = null;
-  let auto = null;
   try {
     hand = deckHandRequest(input, init);
   } catch (error) {
     marinara.log.warn("Could not check the request for the last hand", error);
   }
-  try {
-    auto = deckAutoRequest(input, init);
-  } catch (error) {
-    marinara.log.warn("Could not check the request for the deck's own draw", error);
-  }
-  if ((hand && hand.before) || auto) {
-    // a hand whose reply was deleted comes back first; the deck draws by itself only if nothing waits
-    const ready = (hand && hand.before ? checkHands(hand.chatId, hand.newTurn) : Promise.resolve()).then(() =>
-      auto ? deckAutoCheck(auto) : null,
-    );
-    return ready.then(
-      () => offstageFetch(input, init),
-      () => offstageFetch(input, init),
-    );
-  }
-  if (!hand) return offstageFetch(input, init);
   const request = offstageFetch(input, init);
+  if (!hand) return request;
   request.then(
     (response) => {
       if (response.ok) void checkHands(hand.chatId, hand.newTurn);
@@ -7344,13 +7598,17 @@ window.fetch = function (input, init) {
   const method = String((init && init.method) || "GET").toUpperCase();
   const path = requestPath(input);
   if (method === "POST" && path === "/api/generate" && init && typeof init.body === "string") {
-    let chatId = null;
+    let body = null;
     try {
-      chatId = JSON.parse(init.body).chatId;
+      body = JSON.parse(init.body);
     } catch {
-      chatId = null;
+      body = null;
     }
-    if (typeof chatId === "string" && chatId) return checkNewcomers(chatId).then(() => routeFetch(input, init));
+    if (body && typeof body.chatId === "string" && body.chatId) {
+      return waitAtMost(PRE_GENERATE_WAIT, beforeGenerate(body), "The checks before the generation").then((last) =>
+        offstageFetch(input, init, last),
+      );
+    }
   }
   const request = routeFetch(input, init);
   const cast = method === "PATCH" && /^\/api\/chats\/([^/]+)$/.exec(path);
@@ -7364,7 +7622,8 @@ window.fetch = function (input, init) {
   }
   return request;
 };
-function offstageFetch(input, init) {
+// last: for a generation, the chat's last message from beforeGenerate
+function offstageFetch(input, init, last = null) {
   let drawn = null; // the deck's cards handed to this request
   let asked = null; // the truth roll handed to this request
   if (init && typeof init.body === "string" && String(init.method || "GET").toUpperCase() === "POST") {
@@ -7373,10 +7632,19 @@ function offstageFetch(input, init) {
     } catch (error) {
       marinara.log.warn("Could not roll the attempt for the turn", error);
     }
+    const path = requestPath(input);
+    const post = path.match(/^\/api\/chats\/([^/]+)\/messages$/);
+    let chatId = post ? decodeURIComponent(post[1]) : null;
+    if (path === "/api/generate") {
+      try {
+        chatId = JSON.parse(init.body).chatId;
+      } catch (error) {
+        marinara.log.warn("Could not read the generation's chat", error);
+      }
+    }
     try {
-      const path = requestPath(input);
-      if (path === "/api/generate" && deck.pending) {
-        const p = deck.pending;
+      if (path === "/api/generate" && deck.pending[chatId]) {
+        const p = deck.pending[chatId];
         const next = deckGenerate(init, p);
         if (next) {
           init = next;
@@ -7387,8 +7655,8 @@ function offstageFetch(input, init) {
       marinara.log.warn("Could not add the drawn cards to the request", error);
     }
     try {
-      if (requestPath(input) === "/api/generate" && truth.pending) {
-        const p = truth.pending;
+      if (path === "/api/generate" && truth.pending[chatId]) {
+        const p = truth.pending[chatId];
         const next = truthGenerate(init, p);
         if (next) {
           init = next;
@@ -7399,17 +7667,16 @@ function offstageFetch(input, init) {
       marinara.log.warn("Could not add the truth roll to the request", error);
     }
     try {
-      const path = requestPath(input);
-      const p = fate.pending;
+      const p = chatId && fate.pending[chatId];
       if (p) {
         let handled = null;
         if (path === "/api/generate") handled = fateGenerate(input, init, p);
-        else if (!p.msgDone && path === `/api/chats/${p.chatId}/messages`) handled = fateMessage(input, init, p);
+        else if (!p.msgDone) handled = fateMessage(input, init, p);
         if (handled) return watchDeck(handled, drawn, asked);
       }
       if (path === "/api/generate") {
         const body = JSON.parse(init.body);
-        if (wantsCarry(body)) return watchDeck(fateCarryGenerate(input, init, body), drawn, asked);
+        if (wantsCarry(body)) return watchDeck(fateCarryGenerate(input, init, body, last), drawn, asked);
       }
     } catch (error) {
       marinara.log.warn("Could not add the roll to the request", error);
@@ -7464,8 +7731,26 @@ function cachedExtras(chatId) {
   return map;
 }
 
+// A roll of a card no longer in the chat: its name is read, then the markers are drawn again.
+let rollerNames = null;
+function nameRollers(extras) {
+  if (rollerNames) return;
+  const ids = [];
+  for (const extra of extras.values()) {
+    const f = extra && extra.kulisy && typeof extra.kulisy === "object" ? extra.kulisy.fate : null;
+    if (f && !f.s && typeof f.who === "string" && f.who && !state.names[f.who]) ids.push(f.who);
+  }
+  if (!ids.length) return;
+  rollerNames = loadOtherNames(ids).finally(() => {
+    rollerNames = null;
+    if (ids.some((id) => state.names[id])) scheduleBadges();
+  });
+}
+
 function applyBadges() {
   const extras = state.chatId ? cachedExtras(state.chatId) : null;
+  if (state.chatId && !extras) return; // the cache can't be read now: the markers shown stay
+  if (extras && state.chat) nameRollers(extras);
   for (const row of document.querySelectorAll("[data-message-id]")) {
     const bubble = row.querySelector(".mari-message-bubble") || row;
     const extra = extras ? extras.get(row.getAttribute("data-message-id")) : null;
@@ -7520,10 +7805,12 @@ async function syncChat(force = false) {
     state.chat = null;
     el.who.textContent = "";
     ear.entries = {};
+    ear.loaded = false;
     renderEar();
     feel.data = {};
     feel.entries = {};
     feel.loaded = false;
+    feel.dirty.clear();
     scene.open = null;
     feel.rowState = {};
     mode.data = {};
@@ -7535,6 +7822,8 @@ async function syncChat(force = false) {
     paintModeStatus();
     paintModeHead();
     setStatus("");
+    loadFailed.clear();
+    paintLoadError();
   }
   showTab();
   if (changed) {
@@ -7564,25 +7853,33 @@ async function syncChat(force = false) {
   if (!chatId) return;
   const seq = ++loadSeq;
   const modeVersion = mode.version;
+  const feelTaps = feel.dirty.size === 0 ? feel.taps : -1;
   try {
     const chat = await loadChat(chatId);
     if (seq !== loadSeq || state.chatId !== chatId) return;
+    // The chat's first good read: on opening it, or on a retry after the opening read failed.
+    const first = !state.chat;
+    setLoadFailed("chat", false);
     // The "in their ear" lorebook may have just been created while metadata is not re-read yet.
     if (!chat.earLorebookId && state.chat && state.chat.earLorebookId) chat.earLorebookId = state.chat.earLorebookId;
-    // Emotions are read from metadata only when a chat opens — after that the panel owns them.
-    if (changed) feel.data = sanitizeFeelings(chat.feelingsRaw, chat.slots);
+    // Emotions are re-read like mode below: only if nothing was tapped here since before this read.
+    let feelChanged = false;
+    if (first) feel.data = sanitizeFeelings(chat.feelingsRaw, chat.slots);
+    else if (feel.taps === feelTaps && feel.dirty.size === 0 && state.chat) {
+      feelChanged = adoptFeelings(sanitizeFeelings(chat.feelingsRaw, chat.slots), chat.slots);
+    }
     // Mode is re-read while the panel is open too (it may have been changed on another device),
     // but only if nothing was tapped here in the meantime.
     let modeChanged = false;
-    if (changed || (mode.version === modeVersion && !mode.queued && !mode.saving && !mode.metaDirty)) {
+    if (first || (mode.version === modeVersion && !mode.queued && !mode.saving && !mode.metaDirty)) {
       const fresh = sanitizeMode(chat.modeRaw, chat.slots);
-      if (changed || JSON.stringify(fresh) !== JSON.stringify(mode.data)) {
+      if (first || JSON.stringify(fresh) !== JSON.stringify(mode.data)) {
         mode.data = fresh;
         modeChanged = true;
       }
     }
     const before = JSON.stringify(state.chat);
-    const castBefore = state.chat && !changed ? state.chat.characterIds.join(",") : null;
+    const castBefore = first ? null : state.chat.characterIds.join(",");
     state.chat = chat;
     if (castBefore !== chat.characterIds.join(",")) void checkNewcomers(chatId);
     if (before !== JSON.stringify(chat)) {
@@ -7591,16 +7888,23 @@ async function syncChat(force = false) {
     } else if (modeChanged) {
       renderMode();
     }
-    if (changed) void earQueue(async () => {
+    if (feelChanged) {
+      renderFeel();
+      announceFeelings(chatId);
+      void earQueue(() => loadEar(chatId)); // that device rewrote their entries too
+    }
+    if (first) void earQueue(async () => {
       await refreshLanguage();
       await loadEar(chatId);
     });
     // Opened a chat where someone is away — catch up on everything that arrived without the panel.
-    if (changed && Object.keys(chat.away).length) {
+    if (first && Object.keys(chat.away).length) {
       sweepAway(chatId, true).catch((error) => marinara.log.warn("Could not hide messages from absent characters", error));
     }
   } catch (error) {
-    if (seq === loadSeq) marinara.log.warn("Could not read the chat", error);
+    if (seq !== loadSeq || state.chatId !== chatId) return;
+    marinara.log.warn("Could not read the chat", error);
+    setLoadFailed("chat", true);
   }
 }
 
@@ -7670,16 +7974,30 @@ el.whisper.addEventListener("keydown", (event) => {
     void sendWhisper();
   }
 });
+const onGrowingField = (event) => {
+  if (event.target instanceof HTMLTextAreaElement && event.target.matches(GROWING_FIELDS)) fitField(event.target);
+};
+panel.addEventListener("input", onGrowingField);
+panel.addEventListener("focusin", onGrowingField);
 
-// Chat switch — every second; cast and "who's here" — every 5 s while the panel is open;
-// the "away" check — every 2 s while someone is away.
+// A failed load is tried again, but not while its last try still waits for the server.
+const loadRetrying = new Set();
+function retryLoad(what, load) {
+  if (!loadFailed.has(what) || loadRetrying.has(what)) return;
+  loadRetrying.add(what);
+  void load().finally(() => loadRetrying.delete(what));
+}
+
+// Chat switch — every second; cast and "who's here" — every 5 s while the panel is open.
 let ticks = 0;
 const timer = marinara.setInterval(() => {
   ticks += 1;
   watchCache();
-  void syncChat(state.open && ticks % 5 === 0);
-  if (ticks % 2 === 0 && !sweepRunning && state.chatId && awayIds().length) {
-    sweepAway(state.chatId).catch((error) => marinara.log.warn("Could not hide messages from absent characters", error));
+  // a chat whose opening read failed is read again every 5 s with the panel closed too (hiding from those away needs it)
+  void syncChat(ticks % 5 === 0 && (state.open || (!!state.chatId && !state.chat)));
+  if (state.open && ticks % 5 === 0) {
+    retryLoad("deck", loadDeck);
+    retryLoad("secrets", loadSecrets);
   }
 }, 1000);
 void syncChat(true);
@@ -7704,6 +8022,7 @@ marinara.onCleanup(() => {
     window.dispatchEvent(new CustomEvent("offstage:panel", { detail: { open: false } }));
   }
   observer.disconnect();
+  delete document.documentElement.dataset.offstageLook;
   if (window.fetch !== originalFetch) window.fetch = originalFetch;
   document.removeEventListener("pointerdown", onFateOutside, true);
   document.removeEventListener("keydown", onFateEscape);
@@ -7718,7 +8037,6 @@ marinara.onCleanup(() => {
   if (fate.chips) fate.chips.remove();
   if (fate.logTimer !== null) marinara.clearTimeout(fate.logTimer);
   if (deck.deleteTimer !== null) marinara.clearTimeout(deck.deleteTimer);
-  delete document.documentElement.dataset.offstageLook;
   if (unsubscribeCache) unsubscribeCache();
   Storage.prototype.setItem = originalSetItem;
   Storage.prototype.removeItem = originalRemoveItem;

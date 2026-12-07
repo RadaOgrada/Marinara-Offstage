@@ -7,7 +7,7 @@ or lie.
 
 ![Offstage next to a group chat: the Scene tab with one character opened](screenshots/hero.webp)
 
-> Tested on **Marinara Engine 2.5.0**. The interface is in **English and Russian**.
+> Tested on **Marinara Engine 2.5.3** (Offstage 2.0.1 and older show an empty Scene tab there: update to 2.0.12). The interface is in **English and Russian**.
 > New to it? **[Your first game](GUIDE.md)**: a short illustrated walkthrough. По-русски: [README.ru.md](README.ru.md).
 >
 > The screenshots show the Forest style of [Frontispiece](https://github.com/RadaOgrada/Frontispiece), another
@@ -106,7 +106,7 @@ card: Marinara hides a message from the whole card.
 
 ## Requirements
 
-- Marinara Engine 2.5.0.
+- Marinara Engine 2.5.3.
 - A **group chat** in **Individual** mode (chat settings → Group Chat → Mode). In Merged mode, Marinara's default,
   every character sees every whisper and secret.
 - **Roleplay** mode for the 🎭 button and Attempt. In **Conversation**, whispers are on the Scene tab, Event and Truth or
@@ -127,7 +127,7 @@ third-party extensions first.
    Add the line if it isn't there. Restart Marinara.
 2. **Allow imports in the app.** **Settings → Advanced → Danger Zone**, read the warning, turn on
    **Allow third-party extension imports** and confirm **I Understand, Enable**.
-3. **Import.** Download `Offstage-2.0.1.personal-extension.zip` from
+3. **Import.** Download `Offstage-2.0.12.personal-extension.zip` from
    [Releases](../../releases) (don't unzip it). **Settings → Addons → External Extensions →
    Import Extension File** and pick the zip. (**Import Extension Folder** takes this
    repository's `offstage` folder instead.)
