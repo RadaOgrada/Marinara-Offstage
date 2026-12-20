@@ -227,4 +227,4 @@ holds for every device that opens your Marinara.
 
 ## License
 
-**Code:** [MIT](LICENSE); `LICENSE` is inside the release zip too. Emoji are your system's own.
+**Code:** [MIT + No Claude (MITNC-1.0)](LICENSE); `LICENSE` is inside the release zip too. Emoji are your system's own.
